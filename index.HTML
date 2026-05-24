@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProMRM v6 – Universal Packaging Intelligence Suite</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%234472C4'/><text x='4' y='24' font-size='20' font-family='Arial' font-weight='bold' fill='white'>UP</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.41.0/apexcharts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"]{
+  --bg-primary:#0d1117;--bg-secondary:#161b22;--bg-tertiary:#1c2333;--bg-card:#1e2535;--bg-card-hover:#252d40;
+  --border:rgba(255,255,255,0.07);--border-accent:rgba(255,255,255,0.12);
+  --text-primary:#e6edf3;--text-secondary:#8b949e;--text-muted:#6e7681;
+  --chart-bg:transparent;--apex-fore:#8b949e;
+}
+[data-theme="light"]{
+  --bg-primary:#f0f2f5;--bg-secondary:#ffffff;--bg-tertiary:#f6f8fa;--bg-card:#ffffff;--bg-card-hover:#f0f4ff;
+  --border:rgba(0,0,0,0.08);--border-accent:rgba(0,0,0,0.14);
+  --text-primary:#1a1f2e;--text-secondary:#556070;--text-muted:#8899aa;
+  --chart-bg:transparent;--apex-fore:#556070;
+}
+:root{
+  --blue:#4472C4;--orange:#ED7D31;--green:#70AD47;--purple:#7030A0;--teal:#00B0B0;
+  --red:#C00000;--gold:#FFC000;--gray:#A5A5A5;--darkblue:#2F5597;--lightblue:#5B9BD5;
+  --success:#28A745;--warning:#FFC107;--danger:#DC3545;
+  --sidebar-w:220px;--sidebar-collapsed:52px;--header-h:54px;--radius:8px;--radius-sm:4px;
+  --shadow:0 4px 24px rgba(0,0,0,0.35);--shadow-sm:0 2px 8px rgba(0,0,0,0.25);--transition:all 0.2s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;display:flex;font-size:13px;line-height:1.5;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg-primary)}
+::-webkit-scrollbar-thumb{background:rgba(128,128,128,0.25);border-radius:3px}
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg-secondary);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;transition:width .25s ease;overflow:hidden}
+#sidebar.collapsed{width:var(--sidebar-collapsed)}
+.sidebar-logo{padding:0 14px;height:var(--header-h);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;flex-shrink:0}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--blue),var(--teal));border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:'Rajdhani',sans-serif;font-size:13px;color:#fff;flex-shrink:0}
+.logo-texts{overflow:hidden;transition:opacity .2s,width .25s;min-width:0}
+.logo-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;line-height:1.1;white-space:nowrap}
+.logo-tagline{font-size:9px;color:var(--text-muted);white-space:nowrap;letter-spacing:.3px}
+#sidebar.collapsed .logo-texts{opacity:0;width:0;overflow:hidden}
+.sidebar-toggle{margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;border-radius:4px;display:flex;align-items:center;flex-shrink:0;transition:var(--transition)}
+.sidebar-toggle:hover{color:var(--text-primary);background:rgba(255,255,255,.06)}
+.sidebar-nav{flex:1;padding:8px 0;overflow-y:auto;overflow-x:hidden}
+.nav-section-label{font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.2px;padding:10px 16px 4px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
+#sidebar.collapsed .nav-section-label{opacity:0;height:0;padding:0;pointer-events:none}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;transition:var(--transition);color:var(--text-secondary);font-size:12px;border-left:3px solid transparent;white-space:nowrap;overflow:hidden;position:relative}
+.nav-item:hover{background:rgba(68,114,196,0.06);color:var(--text-primary)}
+.nav-item.active{background:rgba(68,114,196,0.13);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.nav-icon{width:16px;height:16px;flex-shrink:0}
+.nav-label{overflow:hidden;transition:opacity .2s,width .25s;white-space:nowrap}
+#sidebar.collapsed .nav-label{opacity:0;width:0;overflow:hidden}
+#sidebar.collapsed .nav-item{justify-content:center;padding:10px 0;border-left:3px solid transparent}
+#sidebar.collapsed .nav-item.active{border-left:3px solid var(--blue)}
+.sidebar-footer{padding:10px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;flex-shrink:0;line-height:1.6;transition:opacity .2s}
+#sidebar.collapsed .sidebar-footer{opacity:0;pointer-events:none}
+/* MAIN */
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin-left .25s ease}
+#main.expanded{margin-left:var(--sidebar-collapsed)}
+#header{height:var(--header-h);background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:10px;position:sticky;top:0;z-index:100}
+.header-title{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;flex:1}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.select-control{background:var(--bg-tertiary);border:1px solid var(--border-accent);color:var(--text-primary);padding:5px 10px;border-radius:var(--radius-sm);font-size:12px;cursor:pointer;outline:none;font-family:inherit}
+.btn{padding:5px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;cursor:pointer;border:none;transition:var(--transition);display:inline-flex;align-items:center;gap:5px;font-family:inherit}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#5585d5}
+.btn-secondary{background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border-accent)}.btn-secondary:hover{color:var(--text-primary)}
+.btn-success{background:rgba(40,167,69,.15);color:var(--success);border:1px solid rgba(40,167,69,.3)}.btn-success:hover{background:rgba(40,167,69,.25)}
+.btn-danger{background:rgba(192,0,0,0.15);color:#ff6b6b;border:1px solid rgba(192,0,0,0.3)}
+.btn-sm{padding:3px 9px;font-size:11px}
+.btn-xs{padding:2px 7px;font-size:10px}
+.btn-active{background:var(--blue)!important;color:#fff!important}
+#content{flex:1;padding:18px;overflow-y:auto}
+.page{display:none}.page.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--blue);display:inline-block}
+/* KPI */
+.kpi-grid{display:grid;gap:10px;margin-bottom:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.g6{grid-template-columns:repeat(6,1fr)}
+.g8{grid-template-columns:repeat(8,1fr)}
+.kpi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:default;transition:var(--transition);position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-color,var(--blue))}
+.kpi-card:hover{background:var(--bg-card-hover);border-color:var(--border-accent);box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.kpi-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.kpi-label{font-size:10px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.kpi-icon{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.kpi-value-row{display:flex;align-items:flex-end;gap:5px;margin-bottom:3px}
+.kpi-value{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;line-height:1}
+.kpi-unit{font-size:10px;color:var(--text-secondary);margin-bottom:3px;font-weight:600}
+.kpi-footer{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.kpi-trend{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:700}
+.trend-up{color:var(--success)}.trend-down{color:var(--danger)}.trend-flat{color:var(--text-muted)}
+.kpi-sparkline{width:65px;height:22px}
+.kpi-target{font-size:9px;color:var(--text-muted);margin-top:4px}
+.kpi-progress-bar{height:2px;background:rgba(128,128,128,0.15);border-radius:2px;margin-top:3px;overflow:hidden}
+.kpi-progress-fill{height:100%;border-radius:2px;transition:width 1s ease;background:var(--accent-color,var(--blue))}
+/* CHART CARDS */
+.chart-grid{display:grid;gap:14px;margin-bottom:16px}
+.cg2{grid-template-columns:1fr 1fr}
+.cg3{grid-template-columns:1fr 1fr 1fr}
+.cg70{grid-template-columns:70fr 30fr}
+.cg60{grid-template-columns:60fr 40fr}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.chart-card-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.chart-card-title{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.chart-card-body{padding:10px 14px}
+.chart-card-body.np{padding:0}
+/* MACHINE CARDS - expanded full width */
+.machine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.machine-grid.full{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.machine-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden}
+.machine-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--ac,var(--blue))}
+.machine-name{font-size:10px;font-weight:700;margin-bottom:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px}
+.machine-stat{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.msl{color:var(--text-muted)}.msv{font-weight:700}
+.machine-bar{height:3px;background:rgba(128,128,128,0.12);border-radius:2px;margin-top:8px;overflow:hidden}
+.machine-bar-fill{height:100%;border-radius:2px}
+/* GAUGE */
+.gauge-grid{display:grid;gap:10px;margin-bottom:16px}
+.gauge-grid.g8-row{grid-template-columns:repeat(8,1fr)}
+.gauge-grid.g4-row{grid-template-columns:repeat(4,1fr)}
+.gauge-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:6px;text-align:center}
+.gauge-lbl{font-size:10px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding-bottom:2px}
+/* TABLE */
+.data-table-wrap{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.data-table th{background:var(--bg-tertiary);color:var(--text-secondary);font-weight:700;padding:7px 11px;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--border)}
+.data-table td{padding:8px 11px;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(68,114,196,0.04)}
+.actions{display:flex;gap:5px}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:9px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.b-ok{background:rgba(40,167,69,.15);color:#48c774}
+.b-warn{background:rgba(255,193,7,.15);color:#ffc107}
+.b-bad{background:rgba(220,53,69,.15);color:#ff6b6b}
+.b-info{background:rgba(68,114,196,.15);color:var(--lightblue)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal-box{background:var(--bg-card);border:1px solid var(--border-accent);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.55);width:90%;max-height:90vh;overflow-y:auto;transform:translateY(-18px) scale(.98);transition:transform .2s ease}
+.modal-overlay.active .modal-box{transform:none}
+.modal-sm{max-width:400px}.modal-md{max-width:600px}.modal-lg{max-width:880px}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700}
+.modal-close{width:26px;height:26px;border:none;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;border-radius:4px;transition:var(--transition)}
+.modal-close:hover{background:rgba(255,255,255,.07);color:var(--text-primary)}
+.modal-body{padding:18px}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+/* FORMS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg3{grid-template-columns:1fr 1fr 1fr}
+.fg4{grid-template-columns:1fr 1fr 1fr 1fr}
+.ff{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:10px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px}
+.form-control{background:var(--bg-tertiary);border:1px solid var(--border-accent);border-radius:var(--radius-sm);color:var(--text-primary);padding:7px 9px;font-size:12px;font-family:inherit;outline:none;transition:border-color .15s;width:100%}
+.form-control:focus{border-color:var(--blue)}
+.form-control::placeholder{color:var(--text-muted)}
+.fsec{margin-bottom:14px;padding:12px;background:var(--bg-tertiary);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.fsec-title{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+/* DEPT CARDS */
+.dept-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dept-card{background:var(--bg-tertiary);border:1px solid var(--border-accent);border-radius:var(--radius);padding:14px 10px;cursor:pointer;text-align:center;transition:var(--transition)}
+.dept-card:hover{background:var(--bg-card-hover);border-color:var(--ac,var(--blue));box-shadow:0 0 0 1px var(--ac,var(--blue));transform:translateY(-2px)}
+.dept-card-icon{font-size:22px;margin-bottom:6px}
+.dept-card-name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px}
+.dept-card-desc{font-size:9px;color:var(--text-muted)}
+/* TABS */
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{padding:7px 14px;background:transparent;border:none;color:var(--text-secondary);font-size:11.5px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:var(--transition);font-family:inherit}
+.tab-btn:hover{color:var(--text-primary)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.tab-panel{display:none}.tab-panel.active{display:block;animation:fadeIn .2s ease}
+/* PASSWORD */
+.pw-wrap{position:relative}
+.pw-wrap .form-control{padding-right:34px}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .4s ease}
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg-card);border:1px solid var(--border-accent);border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;gap:8px;z-index:9999;box-shadow:var(--shadow);transform:translateX(130%);transition:transform .3s ease;min-width:220px}
+.toast.show{transform:translateX(0)}
+.toast-icon{font-size:14px}.toast-msg{font-size:11.5px}
+/* INSIGHTS */
+.insights-bar{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:3px 10px;font-size:10.5px;display:flex;align-items:center;gap:4px}
+/* SETTINGS */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.settings-label{font-size:13px;font-weight:500}
+.settings-desc{font-size:11px;color:var(--text-muted)}
+.toggle-switch{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:rgba(128,128,128,.3);border-radius:11px;transition:.3s}
+.toggle-thumb{position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle-switch input:checked~.toggle-track{background:var(--blue)}
+.toggle-switch input:checked~.toggle-track+.toggle-thumb,.toggle-switch input:checked~.toggle-thumb{left:21px}
+.target-row{display:grid;grid-template-columns:1fr 140px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.target-row:last-child{border:none}
+.target-name{font-size:12px;font-weight:500}
+.target-unit{font-size:11px;color:var(--text-muted)}
+/* SLICER BUTTONS */
+.slicer-group{display:flex;gap:4px}
+.slicer-btn{padding:3px 10px;border-radius:var(--radius-sm);font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--border-accent);background:var(--bg-tertiary);color:var(--text-secondary);transition:var(--transition);font-family:inherit}
+.slicer-btn.active,.slicer-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* UTILS */
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+.flex-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.col-ok{color:var(--success)}.col-bad{color:var(--danger)}.col-warn{color:var(--warning)}.col-muted{color:var(--text-muted)}
+.credit{font-size:10px;color:var(--text-muted);margin-top:2px}
+/* RESPONSIVE */
+@media(max-width:1400px){.g8{grid-template-columns:repeat(4,1fr)}.gauge-grid.g8-row{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1200px){.g4{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(3,1fr)}.cg70{grid-template-columns:1fr}.cg2{grid-template-columns:1fr}.gauge-grid.g4-row{grid-template-columns:repeat(2,1fr)}.gauge-grid.g8-row{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){
+  :root{--sidebar-w:52px}
+  #sidebar{width:var(--sidebar-collapsed)!important}
+  .logo-texts,.nav-label,.nav-section-label,.sidebar-footer{display:none!important}
+  #main{margin-left:var(--sidebar-collapsed)!important}
+  .g4,.g5,.g6,.g8{grid-template-columns:repeat(2,1fr)}
+  .dept-grid{grid-template-columns:repeat(2,1fr)}
+  .gauge-grid.g8-row,.gauge-grid.g4-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){.fg{grid-template-columns:1fr}.g4,.g5,.g6,.g8{grid-template-columns:1fr 1fr}.fg3,.fg4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">UP</div>
+    <div class="logo-texts">
+      <div class="logo-name">ProMRM Suite</div>
+      <div class="logo-tagline">Universal Packaging · MRM v6</div>
+    </div>
+    <button class="sidebar-toggle" id="sb-toggle" title="Toggle Sidebar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" data-page="dashboard" title="Executive Dashboard">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="nav-label">Executive Dashboard</span>
+    </div>
+    <div class="nav-item" data-page="efficiency" title="Production Efficiency">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span class="nav-label">Production Efficiency</span>
+    </div>
+    <div class="nav-section-label">Departments</div>
+    <div class="nav-item" data-page="ink" title="Ink Department">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+      <span class="nav-label">Ink Department</span>
+    </div>
+    <div class="nav-item" data-page="printing" title="Printing">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      <span class="nav-label">Printing</span>
+    </div>
+    <div class="nav-item" data-page="lamination" title="Lamination">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      <span class="nav-label">Lamination</span>
+    </div>
+    <div class="nav-item" data-page="slitting" title="Slitting">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      <span class="nav-label">Slitting</span>
+    </div>
+    <div class="nav-item" data-page="bagmaking" title="Bag Making">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+      <span class="nav-label">Bag Making</span>
+    </div>
+    <div class="nav-item" data-page="quality" title="Quality">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+      <span class="nav-label">Quality</span>
+    </div>
+    <div class="nav-section-label">Analytics</div>
+    <div class="nav-item" data-page="wastage" title="Wastage Analysis">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <span class="nav-label">Wastage Analysis</span>
+    </div>
+    <div class="nav-item" data-page="downtime" title="Downtime Analysis">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span class="nav-label">Downtime Analysis</span>
+    </div>
+    <div class="nav-item" data-page="overtime" title="Overtime Analysis">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="nav-label">Overtime Analysis</span>
+    </div>
+    <div class="nav-item" data-page="dispatch" title="Dispatch">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+      <span class="nav-label">Dispatch</span>
+    </div>
+    <div class="nav-section-label">System</div>
+    <div class="nav-item" data-page="data-entry" title="Data Entry">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 4v16m8-8H4"/></svg>
+      <span class="nav-label">Data Entry</span>
+    </div>
+    <div class="nav-item" data-page="settings" title="Settings">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="nav-label">Settings</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">ProMRM v6.0 · Roto Gravure MRM<br><span class="credit">Engr. Muhammad Jawwad</span></div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <header id="header">
+    <span class="header-title" id="header-title">Executive Dashboard</span>
+    <div class="header-right">
+      <select class="select-control" id="month-filter"></select>
+      <button class="btn btn-primary btn-sm" onclick="openDeptSelector()">＋ New Entry</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV()">↓ Export</button>
+    </div>
+  </header>
+  <div id="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-header">
+        <div class="section-title">Monthly KPI Overview</div>
+        <div class="insights-bar" id="insights-bar"></div>
+      </div>
+      <div class="kpi-grid g4" id="kpi-prod"></div>
+      <div class="kpi-grid g4" id="kpi-disp"></div>
+      <div class="kpi-grid g4" id="kpi-eff-dt"></div>
+      <div class="chart-grid cg70">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">📈 Production Trend – Last 12 Months</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="prod-btn-tons" onclick="setProdUnit('tons')">Tons</button>
+              <button class="slicer-btn" id="prod-btn-meters" onclick="setProdUnit('meters')">Meters</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-prod-trend"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">♻️ Waste % Breakdown</span></div><div class="chart-card-body"><div id="ch-waste-donut"></div></div></div>
+      </div>
+      <div class="chart-grid cg2">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚡ EE% by Department</span></div><div class="chart-card-body"><div id="ch-ee-dept"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚙️ OEE% by Department</span></div><div class="chart-card-body"><div id="ch-oee-dept"></div></div></div>
+      </div>
+      <div class="chart-grid cg70">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">🚚 Dispatch Trend – Last 12 Months</span></div><div class="chart-card-body"><div id="ch-dispatch-trend"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚠️ NCR by Department</span></div><div class="chart-card-body"><div id="ch-ncr-donut"></div></div></div>
+      </div>
+      <div class="chart-card mb">
+        <div class="chart-card-header"><span class="chart-card-title">🔧 Downtime by Department &amp; Type</span></div>
+        <div class="chart-card-body"><div id="ch-dt-stacked"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ EFFICIENCY ═══ -->
+    <div class="page" id="page-efficiency">
+      <div class="section-header"><div class="section-title">Production Efficiency Center</div></div>
+      <!-- Row 1: EE% all depts -->
+      <div class="section-title" style="font-size:12px;margin-bottom:8px;padding-left:4px">⚡ EE% – All Departments</div>
+      <div class="gauge-grid g4-row" id="ee-gauges-row"></div>
+      <!-- Row 2: OEE% all depts -->
+      <div class="section-title" style="font-size:12px;margin-bottom:8px;padding-left:4px">⚙️ OEE% – All Departments</div>
+      <div class="gauge-grid g4-row" id="oee-gauges-row"></div>
+      <div class="tab-bar mt">
+        <button class="tab-btn active" data-tab="eff-print">🖨️ Printing</button>
+        <button class="tab-btn" data-tab="eff-lam">🔄 Lamination</button>
+        <button class="tab-btn" data-tab="eff-slit">✂️ Slitting</button>
+        <button class="tab-btn" data-tab="eff-bag">👜 Bag Making</button>
+      </div>
+      <!-- PRINTING TAB -->
+      <div class="tab-panel active" id="eff-print">
+        <div class="kpi-grid g2" id="eff-p-kpi"></div>
+        <div class="machine-grid full" id="eff-p-mc"></div>
+        <div class="chart-grid cg2">
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚡ EE% Trend – Printing</span></div><div class="chart-card-body"><div id="ch-ee-p"></div></div></div>
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚙️ OEE% Trend – Printing</span></div><div class="chart-card-body"><div id="ch-oee-p"></div></div></div>
+        </div>
+        <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">OEE Breakdown – Availability / Performance / Quality</span></div><div class="chart-card-body"><div id="ch-oee-bk-p"></div></div></div>
+      </div>
+      <!-- LAM TAB -->
+      <div class="tab-panel" id="eff-lam">
+        <div class="kpi-grid g2" id="eff-l-kpi"></div>
+        <div class="machine-grid full" id="eff-l-mc"></div>
+        <div class="chart-grid cg2">
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚡ EE% Trend – Lamination</span></div><div class="chart-card-body"><div id="ch-ee-l"></div></div></div>
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚙️ OEE% Trend – Lamination</span></div><div class="chart-card-body"><div id="ch-oee-l"></div></div></div>
+        </div>
+        <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">OEE Breakdown – Lamination</span></div><div class="chart-card-body"><div id="ch-oee-bk-l"></div></div></div>
+      </div>
+      <!-- SLIT TAB -->
+      <div class="tab-panel" id="eff-slit">
+        <div class="kpi-grid g2" id="eff-s-kpi"></div>
+        <div class="machine-grid full" id="eff-s-mc"></div>
+        <div class="chart-grid cg2">
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚡ EE% Trend – Slitting</span></div><div class="chart-card-body"><div id="ch-ee-s"></div></div></div>
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚙️ OEE% Trend – Slitting</span></div><div class="chart-card-body"><div id="ch-oee-s"></div></div></div>
+        </div>
+        <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">OEE Breakdown – Slitting</span></div><div class="chart-card-body"><div id="ch-oee-bk-s"></div></div></div>
+      </div>
+      <!-- BAG TAB -->
+      <div class="tab-panel" id="eff-bag">
+        <div class="kpi-grid g2" id="eff-b-kpi"></div>
+        <div class="machine-grid full" id="eff-b-mc"></div>
+        <div class="chart-grid cg2">
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚡ EE% Trend – Bag Making</span></div><div class="chart-card-body"><div id="ch-ee-b"></div></div></div>
+          <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">⚙️ OEE% Trend – Bag Making</span></div><div class="chart-card-body"><div id="ch-oee-b"></div></div></div>
+        </div>
+        <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">OEE Breakdown – Bag Making</span></div><div class="chart-card-body"><div id="ch-oee-bk-b"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ INK ═══ -->
+    <div class="page" id="page-ink">
+      <div class="section-header"><div class="section-title">🖌️ Ink Department</div></div>
+      <div class="kpi-grid g4" id="kpi-ink"></div>
+      <div class="chart-grid cg60">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">% Ink &amp; Solvent Consumption Trend</span></div><div class="chart-card-body"><div id="ch-ink-trend"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Supplier Breakdown</span></div><div class="chart-card-body"><div id="ch-ink-sup"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Fresh Ink Consumed vs Press Return (Tons)</span></div><div class="chart-card-body"><div id="ch-ink-consumed"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Fresh Stock vs Press Return Trend (KG)</span></div><div class="chart-card-body"><div id="ch-ink-stock"></div></div></div>
+      </div>
+      <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">Overtime Trend – Ink Dept (Weekday / Holiday / Gazetted)</span></div><div class="chart-card-body"><div id="ch-ink-ot"></div></div></div>
+    </div>
+
+    <!-- ═══ PRINTING ═══ -->
+    <div class="page" id="page-printing">
+      <div class="section-header"><div class="section-title">🖨️ Printing – Roto Gravure</div></div>
+      <div class="kpi-grid g8" id="kpi-print"></div>
+      <div class="machine-grid full" id="print-mc"></div>
+      <div class="chart-grid cg60">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Machine-wise Production Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="pr-btn-tons" onclick="setPrintUnit('tons')">Tons</button>
+              <button class="slicer-btn" id="pr-btn-meters" onclick="setPrintUnit('meters')">Meters</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-pr-prod"></div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Wastage Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="pr-wbtn-kg" onclick="setPrWasteUnit('kg')">KG</button>
+              <button class="slicer-btn" id="pr-wbtn-pct" onclick="setPrWasteUnit('pct')">%</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-pr-waste-trend"></div></div>
+        </div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Machine Efficiency – RG01 vs RG02</span></div><div class="chart-card-body"><div id="ch-pr-eff"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Waste Breakdown (Donut)</span></div><div class="chart-card-body"><div id="ch-pr-waste"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Downtime Analysis</span></div><div class="chart-card-body"><div id="ch-pr-dt"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Overtime Trend (Weekday / Holiday / Gazetted)</span></div><div class="chart-card-body"><div id="ch-pr-ot"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ LAMINATION ═══ -->
+    <div class="page" id="page-lamination">
+      <div class="section-header"><div class="section-title">🔄 Lamination Department</div></div>
+      <div class="kpi-grid g4" id="kpi-lam"></div>
+      <div class="machine-grid full" id="lam-mc"></div>
+      <div class="chart-grid cg2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Machine-wise Production Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="la-btn-tons" onclick="setLamUnit('tons')">Tons</button>
+              <button class="slicer-btn" id="la-btn-meters" onclick="setLamUnit('meters')">Meters</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-la-prod"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Machine Efficiency</span></div><div class="chart-card-body"><div id="ch-la-eff"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Wastage Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="la-wbtn-kg" onclick="setLamWasteUnit('kg')">KG</button>
+              <button class="slicer-btn" id="la-wbtn-pct" onclick="setLamWasteUnit('pct')">%</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-la-waste-trend"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Downtime Analysis</span></div><div class="chart-card-body"><div id="ch-la-dt"></div></div></div>
+      </div>
+      <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">Overtime Trend (Weekday / Holiday / Gazetted)</span></div><div class="chart-card-body"><div id="ch-la-ot"></div></div></div>
+    </div>
+
+    <!-- ═══ SLITTING ═══ -->
+    <div class="page" id="page-slitting">
+      <div class="section-header"><div class="section-title">✂️ Slitting Department</div></div>
+      <div class="kpi-grid g4" id="kpi-slit"></div>
+      <div class="machine-grid full" id="slit-mc"></div>
+      <div class="chart-grid cg2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Machine-wise Production Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="sl-btn-tons" onclick="setSlitUnit('tons')">Tons</button>
+              <button class="slicer-btn" id="sl-btn-meters" onclick="setSlitUnit('meters')">Meters</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-sl-prod"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Machine Efficiency</span></div><div class="chart-card-body"><div id="ch-sl-eff"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Wastage Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="sl-wbtn-kg" onclick="setSlitWasteUnit('kg')">KG</button>
+              <button class="slicer-btn" id="sl-wbtn-pct" onclick="setSlitWasteUnit('pct')">%</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-sl-waste-trend"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Downtime Analysis</span></div><div class="chart-card-body"><div id="ch-sl-dt"></div></div></div>
+      </div>
+      <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">Overtime Trend (Weekday / Holiday / Gazetted)</span></div><div class="chart-card-body"><div id="ch-sl-ot"></div></div></div>
+    </div>
+
+    <!-- ═══ BAG MAKING ═══ -->
+    <div class="page" id="page-bagmaking">
+      <div class="section-header"><div class="section-title">👜 Bag Making Department</div></div>
+      <div class="kpi-grid g4" id="kpi-bag"></div>
+      <div class="machine-grid full" id="bag-mc"></div>
+      <div class="chart-grid cg2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Machine-wise Production Trend (M PCS)</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="bg-btn-pcs" onclick="setBagUnit('pcs')">PCS</button>
+              <button class="slicer-btn" id="bg-btn-meters" onclick="setBagUnit('meters')">Meters</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-bg-prod"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Machine Efficiency</span></div><div class="chart-card-body"><div id="ch-bg-eff"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-card-title">Wastage Trend</span>
+            <div class="slicer-group">
+              <button class="slicer-btn active" id="bg-wbtn-kg" onclick="setBagWasteUnit('kg')">KG</button>
+              <button class="slicer-btn" id="bg-wbtn-pct" onclick="setBagWasteUnit('pct')">%</button>
+            </div>
+          </div>
+          <div class="chart-card-body"><div id="ch-bg-waste-trend"></div></div>
+        </div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Downtime Analysis</span></div><div class="chart-card-body"><div id="ch-bg-dt"></div></div></div>
+      </div>
+      <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">Overtime Trend (Weekday / Holiday / Gazetted)</span></div><div class="chart-card-body"><div id="ch-bg-ot"></div></div></div>
+    </div>
+
+    <!-- ═══ QUALITY ═══ -->
+    <div class="page" id="page-quality">
+      <div class="section-header"><div class="section-title">✅ Quality Department</div></div>
+      <div class="kpi-grid g4" id="kpi-qual"></div>
+      <div class="chart-grid cg70">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">NCR Trend – Last 12 Months</span></div><div class="chart-card-body"><div id="ch-qual-trend"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">NCR by Department</span></div><div class="chart-card-body"><div id="ch-qual-ncr"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">NCR KGs by Department</span></div><div class="chart-card-body"><div id="ch-qual-kgs"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Customer Complaints Trend</span></div><div class="chart-card-body"><div id="ch-qual-cc"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ WASTAGE ═══ -->
+    <div class="page" id="page-wastage">
+      <div class="section-header"><div class="section-title">♻️ Wastage Analysis</div></div>
+      <div class="kpi-grid g5" id="kpi-wast"></div>
+      <div class="chart-grid cg2">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Wastage Trend – All Categories (%)</span></div><div class="chart-card-body"><div id="ch-wast-trend"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Wastage Distribution</span></div><div class="chart-card-body"><div id="ch-wast-donut"></div></div></div>
+      </div>
+      <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">Dept-wise Wastage (KG)</span></div><div class="chart-card-body"><div id="ch-wast-dept"></div></div></div>
+    </div>
+
+    <!-- ═══ DOWNTIME ═══ -->
+    <div class="page" id="page-downtime">
+      <div class="section-header"><div class="section-title">⏱️ Downtime Analysis</div></div>
+      <div class="kpi-grid g4" id="kpi-dt"></div>
+      <div class="chart-grid cg2">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Downtime Trend by Type</span></div><div class="chart-card-body"><div id="ch-dt-trend"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Downtime Split (Donut)</span></div><div class="chart-card-body"><div id="ch-dt-donut"></div></div></div>
+      </div>
+      <div class="chart-card mt"><div class="chart-card-header"><span class="chart-card-title">Downtime by Department &amp; Type (Stacked)</span></div><div class="chart-card-body"><div id="ch-dt-stacked2"></div></div></div>
+    </div>
+
+    <!-- ═══ OVERTIME ═══ -->
+    <div class="page" id="page-overtime">
+      <div class="section-header"><div class="section-title">⏰ Overtime Analysis – All Departments</div></div>
+      <!-- KPI: Total OT + each dept -->
+      <div class="kpi-grid g6" id="kpi-ot"></div>
+      <!-- Trend: All dept OT -->
+      <div class="chart-card mt">
+        <div class="chart-card-header"><span class="chart-card-title">📈 Overtime Trend – All Departments (Hrs)</span></div>
+        <div class="chart-card-body"><div id="ch-ot-trend"></div></div>
+      </div>
+      <!-- Overtime Type Comparison -->
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Weekday OT – All Departments</span></div><div class="chart-card-body"><div id="ch-ot-wd"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Holiday OT – All Departments</span></div><div class="chart-card-body"><div id="ch-ot-hol"></div></div></div>
+      </div>
+      <div class="chart-grid cg2 mt">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Gazetted Day OT – All Departments</span></div><div class="chart-card-body"><div id="ch-ot-gaz"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">OT Type Comparison – Weekday / Holiday / Gazetted</span></div><div class="chart-card-body"><div id="ch-ot-type"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ DISPATCH ═══ -->
+    <div class="page" id="page-dispatch">
+      <div class="section-header"><div class="section-title">🚚 Dispatch Department</div></div>
+      <div class="kpi-grid g4" id="kpi-disp-page"></div>
+      <div class="chart-grid cg70">
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Dispatch Trend – Last 12 Months</span></div><div class="chart-card-body"><div id="ch-disp-trend"></div></div></div>
+        <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Dispatch Split</span></div><div class="chart-card-body"><div id="ch-disp-donut"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ DATA ENTRY ═══ -->
+    <div class="page" id="page-data-entry">
+      <div class="section-header">
+        <div class="section-title">📋 Data Entry &amp; Records</div>
+        <button class="btn btn-primary btn-sm" onclick="openDeptSelector()">＋ New Entry</button>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <span class="chart-card-title">All Records</span>
+          <input class="form-control" style="width:180px;font-size:11px" placeholder="Search…" oninput="filterTable(this.value)">
+        </div>
+        <div class="chart-card-body np data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Month</th><th>Print T</th><th>Lam T</th><th>Slit T</th><th>Bag PCS</th><th>Net Waste%</th><th>Dispatch T</th><th>EE%</th><th>OEE%</th><th>NCR</th><th>Actions</th></tr></thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="section-header"><div class="section-title">⚙️ Settings</div></div>
+      <div class="chart-card mb">
+        <div class="chart-card-header"><span class="chart-card-title">Appearance</span></div>
+        <div class="chart-card-body">
+          <div class="settings-row">
+            <div><div class="settings-label">Dark Mode</div><div class="settings-desc">Toggle between dark and light theme</div></div>
+            <label class="toggle-switch"><input type="checkbox" id="theme-toggle" onchange="toggleTheme()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header"><span class="chart-card-title">🎯 Targets</span><button class="btn btn-primary btn-sm" onclick="saveTargets()">💾 Save Targets</button></div>
+        <div class="chart-card-body" id="targets-body"></div>
+      </div>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-card-header"><span class="chart-card-title">ℹ️ About Us</span></div>
+        <div class="chart-card-body">
+          <div style="display:flex;align-items:center;gap:18px;padding:10px 0 18px">
+            <div style="width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-weight:800;font-family:Rajdhani,sans-serif;font-size:22px;color:#fff;flex-shrink:0">UP</div>
+            <div>
+              <div style="font-family:Rajdhani,sans-serif;font-size:20px;font-weight:700">ProMRM Suite v6.0</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">Universal Packaging · Manufacturing Resource Management</div>
+            </div>
+          </div>
+          <div class="settings-row"><div><div class="settings-label">Developer</div><div class="settings-desc">Process Engineer</div></div><div style="font-size:13px;font-weight:600;color:var(--blue)">Engr. Muhammad Jawwad</div></div>
+          <div class="settings-row"><div><div class="settings-label">Organization</div><div class="settings-desc">Production &amp; Operations</div></div><div style="font-size:13px;font-weight:600">Universal Packaging</div></div>
+          <div class="settings-row"><div><div class="settings-label">Platform</div><div class="settings-desc">Web-based MRM Dashboard</div></div><div style="font-size:13px;font-weight:600">ProMRM v6</div></div>
+          <div class="settings-row"><div><div class="settings-label">Departments Covered</div><div class="settings-desc">Printing · Lamination · Slitting · Bag Making · Ink · Quality · Dispatch</div></div><div style="font-size:13px;font-weight:600;color:var(--green)">7 Modules</div></div>
+          <div class="settings-row" style="border-bottom:none"><div><div class="settings-label">Build</div><div class="settings-desc">Flexible Packaging MRM Intelligence Suite</div></div><div style="font-size:11px;color:var(--text-muted)">&copy; 2026 Universal Packaging</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- DEPT SELECTOR -->
+<div class="modal-overlay" id="modal-dept">
+  <div class="modal-box modal-md">
+    <div class="modal-header"><span class="modal-title">Select Department</span><button class="modal-close" onclick="closeModal('modal-dept')">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:11.5px;color:var(--text-secondary);margin-bottom:12px">Choose the department for data entry.</p>
+      <div class="dept-grid">
+        <div class="dept-card" style="--ac:#A0522D" onclick="openForm('ink')"><div class="dept-card-icon">🖌️</div><div class="dept-card-name">Ink</div><div class="dept-card-desc">Consumption & Stock</div></div>
+        <div class="dept-card" style="--ac:#4472C4" onclick="openForm('printing')"><div class="dept-card-icon">🖨️</div><div class="dept-card-name">Printing</div><div class="dept-card-desc">RG01 & RG02</div></div>
+        <div class="dept-card" style="--ac:#ED7D31" onclick="openForm('lamination')"><div class="dept-card-icon">🔄</div><div class="dept-card-name">Lamination</div><div class="dept-card-desc">4 Machines</div></div>
+        <div class="dept-card" style="--ac:#70AD47" onclick="openForm('slitting')"><div class="dept-card-icon">✂️</div><div class="dept-card-name">Slitting</div><div class="dept-card-desc">SM01–SM04</div></div>
+        <div class="dept-card" style="--ac:#7030A0" onclick="openForm('bagmaking')"><div class="dept-card-icon">👜</div><div class="dept-card-name">Bag Making</div><div class="dept-card-desc">5 Machines</div></div>
+        <div class="dept-card" style="--ac:#28A745" onclick="openForm('quality')"><div class="dept-card-icon">✅</div><div class="dept-card-name">Quality</div><div class="dept-card-desc">NCR & Complaints</div></div>
+        <div class="dept-card" style="--ac:#00B0B0" onclick="openForm('dispatch')"><div class="dept-card-icon">🚚</div><div class="dept-card-name">Dispatch</div><div class="dept-card-desc">UP, UF & Export</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORM MODAL -->
+<div class="modal-overlay" id="modal-form">
+  <div class="modal-box modal-lg">
+    <div class="modal-header"><span class="modal-title" id="form-title">Add Entry</span><button class="modal-close" onclick="closeModal('modal-form')">×</button></div>
+    <div class="modal-body" id="form-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-form')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitForm()">💾 Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="modal-pw">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title">🔒 Admin Verification</span><button class="modal-close" onclick="closeModal('modal-pw')">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:11.5px;color:var(--text-secondary);margin-bottom:12px">Enter admin password to continue.</p>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="pw-wrap">
+          <input class="form-control" type="password" id="pw-inp" placeholder="Admin password" onkeydown="if(event.key==='Enter')verifyPw()">
+          <button class="pw-toggle" onclick="togglePw()">👁</button>
+        </div>
+        <span id="pw-err" style="font-size:10px;color:var(--danger);margin-top:3px;display:none">❌ Incorrect password.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-pw')">Cancel</button>
+      <button class="btn btn-primary" onclick="verifyPw()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<script>
+/* ══ CONFIG ══ */
+const ADMIN_PW="Universal@321";
+const C={blue:'#4472C4',orange:'#ED7D31',green:'#70AD47',purple:'#7030A0',teal:'#00B0B0',red:'#C00000',gold:'#FFC000',gray:'#A5A5A5',lightblue:'#5B9BD5',success:'#28A745',warning:'#FFC107',danger:'#DC3545'};
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let TARGETS={printTons:350,lamTons:340,slitTons:335,bagPCS:7200000,netWaste:5,upDispatch:300,ufDispatch:250,expDispatch:150,oee:85,ee:90,totalNCR:10,totalDT:120};
+/* unit slicer state */
+let prodUnit='tons', printUnit='tons', printWasteUnit='kg', lamUnit='tons', lamWasteUnit='kg', slitUnit='tons', slitWasteUnit='kg', bagUnit='pcs', bagWasteUnit='kg';
+
+/* ══ DEMO DATA ══ */
+function genData(){
+  const d={},now=new Date();
+  for(let i=13;i>=0;i--){
+    const dt=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const k=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
+    if(d[k])continue;
+    const mi=dt.getMonth(),prog=(13-i)/13;
+    const v=(b,r,s=0)=>+(b+Math.sin(i*2.3+s)*r).toFixed(2);
+    const isHW=i===10,isLO=i===7,isHD=i===5,isHP=i===2;
+    const pT=isHP?395:v(340+prog*20,18,1);
+    const lT=isHP?380:v(325+prog*18,16,2);
+    const sT=isHP?370:v(315+prog*18,15,3);
+    const bP=isHP?7800000:Math.round(v(7100000+prog*300000,350000,4));
+    const oB=isLO?68:76+prog*9,eB=isLO?78:82+prog*8;
+    const nW=isHW?8.2:v(5.5-prog*1.2,0.8,5);
+    const dB=isHD?45:v(25-prog*5,8,6);
+    const mm=(tm,oo=0,ee=0)=>({
+      productionTons:+(pT*tm).toFixed(1),productionMeters:Math.round(pT*tm*4200),
+      jobSettings:Math.round(v(28,6,7)),ncrKgs:+v(180,50,8).toFixed(0),
+      downtime:{mechanical:+v(dB*.4,4,1).toFixed(1),electrical:+v(dB*.2,2,2).toFixed(1),utilities:+v(dB*.2,2,3).toFixed(1),preventiveMaintenance:+v(dB*.2,2,4).toFixed(1),totalTechnical:+v(dB,4,5).toFixed(1)},
+      efficiency:{ee:+v(eB+ee,3,6).toFixed(1),oee:+v(oB+oo,3,7).toFixed(1),availability:+v(90+oo*.3,2,8).toFixed(1),performance:+v(88,3,9).toFixed(1),quality:+v(96,1,10).toFixed(1)},
+      waste:{process:+v(650,80,11).toFixed(0),technical:+v(420,60,12).toFixed(0),approval:+v(180,40,13).toFixed(0),overall:+v(nW*pT*tm*10,200,14).toFixed(0),net:+v(nW*pT*tm*8,150,15).toFixed(0)}
+    });
+    const ml=(mult)=>({
+      productionTons:+(lT*mult).toFixed(1),productionMeters:Math.round(lT*mult*4000),
+      ncrKgs:+v(120,40,16).toFixed(0),
+      downtime:{mechanical:+v(dB*.35,3,17).toFixed(1),electrical:+v(dB*.2,2,18).toFixed(1),utilities:+v(dB*.25,2,19).toFixed(1),preventiveMaintenance:+v(dB*.2,2,20).toFixed(1),totalTechnical:+v(dB*.95,3,21).toFixed(1)},
+      efficiency:{ee:+v(eB+1,3,22).toFixed(1),oee:+v(oB+1,3,23).toFixed(1),availability:+v(91,2,24).toFixed(1),performance:+v(87,3,25).toFixed(1),quality:+v(97,1,26).toFixed(1)},
+      waste:{process:+v(400,60,27).toFixed(0),technical:+v(280,50,28).toFixed(0),overall:+v(800,100,29).toFixed(0)}
+    });
+    const ms2=(mult)=>({
+      productionTons:+(sT*mult).toFixed(1),productionMeters:Math.round(sT*mult*4500),
+      ncrKgs:+v(80,30,30).toFixed(0),
+      downtime:{mechanical:+v(dB*.3,3,31).toFixed(1),electrical:+v(dB*.25,2,32).toFixed(1),utilities:+v(dB*.25,2,33).toFixed(1),preventiveMaintenance:+v(dB*.2,2,34).toFixed(1),totalTechnical:+v(dB*.9,3,35).toFixed(1)},
+      efficiency:{ee:+v(eB+2,2,36).toFixed(1),oee:+v(oB+2,2,37).toFixed(1),availability:+v(92,2,38).toFixed(1),performance:+v(89,2,39).toFixed(1),quality:+v(97,1,40).toFixed(1)},
+      waste:{process:+v(300,50,41).toFixed(0),technical:+v(200,40,42).toFixed(0),extraTrim:+v(180,30,43).toFixed(0),overall:+v(700,80,44).toFixed(0)}
+    });
+    const mb=(mult)=>({
+      productionPCS:Math.round(bP*mult),productionTons:+(bP*mult*.00006).toFixed(1),
+      productionMeters:Math.round(bP*mult*.12),ncrPCS:Math.round(v(8000,2000,45)),
+      downtime:{mechanical:+v(dB*.35,3,46).toFixed(1),electrical:+v(dB*.2,2,47).toFixed(1),utilities:+v(dB*.2,2,48).toFixed(1),preventiveMaintenance:+v(dB*.25,2,49).toFixed(1),totalTechnical:+v(dB*.9,3,50).toFixed(1)},
+      efficiency:{ee:+v(eB-1,3,51).toFixed(1),oee:+v(oB-1,3,52).toFixed(1),availability:+v(89,2,53).toFixed(1),performance:+v(86,3,54).toFixed(1),quality:+v(96,1,55).toFixed(1)},
+      waste:{process:+v(250,40,56).toFixed(0),technical:+v(160,30,57).toFixed(0),overall:+v(500,60,58).toFixed(0)}
+    });
+    const entry={
+      month:MN[mi],year:dt.getFullYear(),
+      ink:{inkConsumptionPercent:+v(4.2,.5,59).toFixed(2),solventConsumptionPercent:+v(12.5,1.2,60).toFixed(2),
+        freshInkStock:+v(8500,600,61).toFixed(0),pressReturnStock:+v(3200,400,62).toFixed(0),
+        wasteInk:+v(280,60,63).toFixed(0),
+        freshConsumedTons:+v(8.5,0.6,64).toFixed(2),pressReturnConsumedTons:+v(3.2,0.4,65).toFixed(2),
+        suppliers:{hti:+v(4200,300,64).toFixed(0),dicPakistan:+v(3100,250,65).toFixed(0),siegwerk:+v(2400,200,66).toFixed(0),others:+v(800,100,67).toFixed(0)},
+        totalReceiving:+v(10500,500,68).toFixed(0),overtime:{weekday:+v(22,6,69).toFixed(1),holiday:+v(8,4,70).toFixed(1),gazetted:+v(4,2,71).toFixed(1)}},
+      printing:{
+        machines:{'Roto Gravure 01':mm(.52,2,1),'Roto Gravure 02':mm(.48,-2,-1)},
+        totals:{productionTons:pT,productionMeters:Math.round(pT*4200),avgOEE:+v(oB,2,72).toFixed(1),avgEE:+v(eB,2,73).toFixed(1)},
+        overtime:{weekday:+v(38,8,74).toFixed(1),holiday:+v(12,5,75).toFixed(1),gazetted:+v(6,3,76).toFixed(1)}},
+      lamination:{
+        machines:{'Super Simplex 01':ml(.28),'Super Simplex 02':ml(.26),'Comexi':ml(.24),'Super Combi':ml(.22)},
+        totals:{productionTons:lT,productionMeters:Math.round(lT*4000),avgOEE:+v(oB+1,2,77).toFixed(1),avgEE:+v(eB+1,2,78).toFixed(1)},
+        adhesiveStock:+v(2800,300,79).toFixed(0),laminatedWIPStock:+v(15000,2000,80).toFixed(0),
+        overtime:{weekday:+v(32,7,81).toFixed(1),holiday:+v(10,4,82).toFixed(1),gazetted:+v(5,3,83).toFixed(1)}},
+      slitting:{
+        machines:{'Comexi-01 (SM01)':ms2(.27),'Comexi-02 (SM02)':ms2(.25),'Web Control (SM03)':ms2(.25),'Yo Den (SM04)':ms2(.23)},
+        totals:{productionTons:sT,productionMeters:Math.round(sT*4500),avgOEE:+v(oB+2,2,84).toFixed(1),avgEE:+v(eB+2,2,85).toFixed(1)},
+        laminatedWIPStock:+v(12000,1500,86).toFixed(0),
+        overtime:{weekday:+v(28,6,87).toFixed(1),holiday:+v(9,4,88).toFixed(1),gazetted:+v(4,2,89).toFixed(1)}},
+      bagMaking:{
+        machines:{'Box Pouch':mb(.22),'Center Seal':mb(.2),'Weld Seal':mb(.2),'New Stand-Up Pouch':mb(.2),'Old Stand-Up Pouch':mb(.18)},
+        totals:{productionPCS:bP,productionTons:+(bP*.00006).toFixed(1),productionMeters:Math.round(bP*.12),avgOEE:+v(oB-1,2,90).toFixed(1),avgEE:+v(eB-1,2,91).toFixed(1)},
+        overtime:{weekday:+v(35,7,92).toFixed(1),holiday:+v(11,4,93).toFixed(1),gazetted:+v(5,3,94).toFixed(1)}},
+      quality:{
+        ncr:{printing:{count:Math.round(v(4,2,95)),kgs:+v(380,80,96).toFixed(0)},lamination:{count:Math.round(v(3,1.5,97)),kgs:+v(290,60,98).toFixed(0)},slitting:{count:Math.round(v(2,1.5,99)),kgs:+v(180,50,100).toFixed(0)},bagMaking:{count:Math.round(v(2,1.5,101)),kgs:+v(120,40,102).toFixed(0)},total:0},
+        customerComplaints:Math.round(v(3,2,103)),holdMaterial:+v(1800,300,104).toFixed(0)},
+      dispatch:{universalPackaging:+v(310+prog*15,18,105).toFixed(1),universalFilms:+v(240+prog*10,15,106).toFixed(1),export:+v(145+prog*8,12,107).toFixed(1),total:0},
+      wastage:{overall:+v(nW+1.5,.5,108).toFixed(2),printedApproval:+v(.8,.2,109).toFixed(2),extraTrim:+v(.5,.1,110).toFixed(2),technical:+v(.9,.2,111).toFixed(2),net:+v(nW,.3,112).toFixed(2)},
+      downtime:{
+        printing:{mechanical:+v(dB*.4,3,113).toFixed(1),electrical:+v(dB*.2,2,114).toFixed(1),utilities:+v(dB*.2,2,115).toFixed(1),pm:+v(dB*.2,2,116).toFixed(1)},
+        lamination:{mechanical:+v(dB*.35,3,117).toFixed(1),electrical:+v(dB*.25,2,118).toFixed(1),utilities:+v(dB*.2,2,119).toFixed(1),pm:+v(dB*.2,2,120).toFixed(1)},
+        slitting:{mechanical:+v(dB*.3,3,121).toFixed(1),electrical:+v(dB*.25,2,122).toFixed(1),utilities:+v(dB*.25,2,123).toFixed(1),pm:+v(dB*.2,2,124).toFixed(1)},
+        bagMaking:{mechanical:+v(dB*.35,3,125).toFixed(1),electrical:+v(dB*.2,2,126).toFixed(1),utilities:+v(dB*.2,2,127).toFixed(1),pm:+v(dB*.25,2,128).toFixed(1)}},
+      overtime:{ink:+v(10,3,130).toFixed(1),printing:+v(38,8,131).toFixed(1),lamination:+v(32,7,132).toFixed(1),slitting:+v(28,6,133).toFixed(1),bagMaking:+v(35,7,134).toFixed(1),packing:+v(15,4,135).toFixed(1),overall:0}
+    };
+    entry.quality.ncr.total=entry.quality.ncr.printing.count+entry.quality.ncr.lamination.count+entry.quality.ncr.slitting.count+entry.quality.ncr.bagMaking.count;
+    entry.dispatch.total=+(+entry.dispatch.universalPackaging + +entry.dispatch.universalFilms + +entry.dispatch.export).toFixed(1);
+    entry.overtime.overall=+(+entry.overtime.ink + +entry.overtime.printing + +entry.overtime.lamination + +entry.overtime.slitting + +entry.overtime.bagMaking + +entry.overtime.packing).toFixed(1);
+    d[k]=entry;
+  }
+  return d;
+}
+
+/* ══ STATE ══ */
+let RAW={},selKey='',pendingAction=null,curDept='';
+const charts={};
+function saveData(){try{localStorage.setItem('up_mrm_v6',JSON.stringify(RAW));localStorage.setItem('up_targets',JSON.stringify(TARGETS));}catch(e){}}
+
+/* ══ FILTER ══ */
+function initFilter(){
+  const sel=document.getElementById('month-filter');
+  const keys=[...new Set(Object.keys(RAW))].sort().reverse();
+  sel.innerHTML='';
+  keys.forEach(k=>{
+    const[y,m]=k.split('-');
+    const o=document.createElement('option');
+    o.value=k;o.textContent=`${MN[parseInt(m)-1]} ${y}`;sel.appendChild(o);
+  });
+  if(!selKey||!RAW[selKey])selKey=keys[0];
+  sel.value=selKey;
+  sel.addEventListener('change',e=>{selKey=e.target.value;refresh();});
+}
+function last12(){
+  const all=[...new Set(Object.keys(RAW))].sort();
+  const idx=all.indexOf(selKey);
+  return all.slice(Math.max(0,idx-11),idx+1);
+}
+function mLabel(k){const[y,m]=k.split('-');return `${MS[parseInt(m)-1]}'${y.slice(2)}`;}
+function getArr(fn){return last12().map(k=>{try{return +fn(RAW[k])||0;}catch{return 0;}});}
+function curr(){return RAW[selKey]||{};}
+function prev(){const k12=last12();return RAW[k12[k12.length-2]]||null;}
+
+/* ══ CHART ENGINE ══ */
+function isDark(){return document.documentElement.dataset.theme!=='light';}
+function apexFore(){return isDark()?'#8b949e':'#556070';}
+const aD=()=>({
+  chart:{background:'transparent',foreColor:apexFore(),fontFamily:'Inter,sans-serif',toolbar:{show:false},animations:{enabled:true,speed:700}},
+  grid:{borderColor:isDark()?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.06)',strokeDashArray:3},
+  tooltip:{theme:isDark()?'dark':'light'},
+  xaxis:{labels:{style:{colors:apexFore(),fontSize:'10px'}},axisBorder:{show:false},axisTicks:{show:false}},
+  yaxis:{labels:{style:{colors:apexFore(),fontSize:'10px'}}},
+  legend:{labels:{colors:apexFore()},fontSize:'11px'},
+});
+function dC(id){if(charts[id]){try{charts[id].destroy();}catch(e){}delete charts[id];}}
+function lineChart(id,series,cats,yfmt='',h=220){
+  dC(id);if(!document.getElementById(id))return;
+  charts[id]=new ApexCharts(document.getElementById(id),{
+    ...aD(),chart:{...aD().chart,type:'area',height:h,id},
+    series,xaxis:{...aD().xaxis,categories:cats},
+    yaxis:{...aD().yaxis,labels:{...aD().yaxis.labels,formatter:v=>yfmt?v.toFixed(1)+yfmt:v.toFixed(1)}},
+    stroke:{curve:'smooth',width:2},
+    fill:{type:'gradient',gradient:{shade:'dark',opacityFrom:.15,opacityTo:.01}},
+    markers:{size:3,hover:{size:5}},dataLabels:{enabled:false},
+    colors:[C.blue,C.orange,C.green,C.purple,C.teal,C.gold],
+    tooltip:{...aD().tooltip,y:{formatter:v=>yfmt?v.toFixed(1)+yfmt:v.toFixed(1)}}
+  });
+  charts[id].render();
+}
+function donutChart(id,labels,values,colors,center=''){
+  dC(id);if(!document.getElementById(id))return;
+  charts[id]=new ApexCharts(document.getElementById(id),{
+    ...aD(),chart:{...aD().chart,type:'donut',height:220,id},
+    series:values.map(v=>+v||0),labels,
+    colors:colors||[C.blue,C.orange,C.green,C.purple,C.teal,C.red],
+    legend:{position:'bottom',labels:{colors:apexFore()},fontSize:'10px'},
+    dataLabels:{enabled:false},
+    plotOptions:{pie:{donut:{size:'65%',labels:{show:true,total:{show:true,label:center||'Total',fontSize:'10px',color:apexFore(),formatter:w=>{const s=w.globals.seriesTotals.reduce((a,b)=>a+b,0);return center&&center.includes('%')?s.toFixed(1)+'%':s>1000?(s/1000).toFixed(1)+'K':s.toFixed(1);}}}}}},
+    stroke:{width:2,colors:[isDark()?'#1e2535':'#fff']},tooltip:{...aD().tooltip}
+  });
+  charts[id].render();
+}
+function barChart(id,series,cats,horiz=false,stacked=false,yfmt='',h=220){
+  dC(id);if(!document.getElementById(id))return;
+  charts[id]=new ApexCharts(document.getElementById(id),{
+    ...aD(),chart:{...aD().chart,type:'bar',height:h,id,stacked},
+    series,xaxis:{...aD().xaxis,categories:cats},
+    yaxis:{...aD().yaxis,labels:{...aD().yaxis.labels,formatter:v=>yfmt?v.toFixed(1)+yfmt:v.toFixed(0)}},
+    plotOptions:{bar:{horizontal:horiz,borderRadius:horiz?2:3,columnWidth:'55%',barHeight:'65%'}},
+    dataLabels:{enabled:false},
+    colors:[C.blue,C.orange,C.green,C.purple,C.teal,C.gray],
+    stroke:stacked?{width:1,colors:[isDark()?'#1e2535':'#fff']}:{show:false},
+  });
+  charts[id].render();
+}
+function gaugeChart(id,value,label,thresh,h=160){
+  dC(id);if(!document.getElementById(id))return;
+  const col=thresh?(+value<thresh[0]?C.danger:+value<thresh[1]?C.warning:C.success):C.blue;
+  charts[id]=new ApexCharts(document.getElementById(id),{
+    ...aD(),chart:{...aD().chart,type:'radialBar',height:h,id},
+    series:[Math.min(100,Math.round(+value||0))],
+    plotOptions:{radialBar:{startAngle:-135,endAngle:135,hollow:{size:'50%'},track:{background:isDark()?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)',strokeWidth:'97%'},dataLabels:{name:{show:true,color:apexFore(),fontSize:'9px',offsetY:28},value:{show:true,color:isDark()?'#e6edf3':'#1a1f2e',fontSize:'18px',fontFamily:'Rajdhani,sans-serif',fontWeight:700,offsetY:-2,formatter:()=>(+value||0).toFixed(1)+'%'}}}},
+    fill:{colors:[col]},labels:[label],colors:[col],stroke:{lineCap:'round'},
+  });
+  charts[id].render();
+}
+
+/* ══ SPARKLINE ══ */
+function spark(el,data,color){
+  if(!el||!data||data.length<2)return;
+  const w=65,h=22,p=2,min=Math.min(...data),max=Math.max(...data),rng=max-min||1;
+  const xs=data.map((_,i)=>p+(i/(data.length-1))*(w-p*2));
+  const ys=data.map(v=>h-p-((v-min)/rng)*(h-p*2));
+  el.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${xs.map((x,i)=>x+','+ys[i]).join(' ')}" fill="none" stroke="${color||C.blue}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* ══ KPI CARDS ══ */
+function kpiCards(cid,cards){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=cards.map(c=>{
+    const tc=c.trendUp===true?'trend-up':c.trendUp===false?'trend-down':'trend-flat';
+    const ti=c.trendUp===true?'▲':c.trendUp===false?'▼':'─';
+    const pr=c.progress!=null?Math.min(100,Math.max(0,+c.progress||0)):null;
+    return `<div class="kpi-card" style="--accent-color:${c.color||C.blue}">
+      <div class="kpi-header"><span class="kpi-label">${c.label}</span><div class="kpi-icon" style="background:${c.color||C.blue}22">${c.icon||'📊'}</div></div>
+      <div class="kpi-value-row"><span class="kpi-value">${c.value}</span><span class="kpi-unit">${c.unit||''}</span></div>
+      <div class="kpi-footer"><span class="kpi-trend ${tc}">${ti} ${c.tp||'─'}</span><div class="kpi-sparkline" id="sp-${cid}-${c.id}"></div></div>
+      ${c.target?`<div class="kpi-target">🎯 Target: ${c.target}</div>`:''}
+      ${pr!=null?`<div class="kpi-progress-bar"><div class="kpi-progress-fill" style="width:${pr}%"></div></div>`:''}
+    </div>`;
+  }).join('');
+  cards.forEach(c=>{const e=document.getElementById(`sp-${cid}-${c.id}`);if(e&&c.spark)spark(e,c.spark,c.color||C.blue);});
+}
+function tpct(a,b){if(!b||b===0)return{pct:'─',up:null};const p=((+a-+b)/Math.abs(+b)*100);return{pct:Math.abs(p).toFixed(1)+'%',up:p>=0};}
+
+/* ══ MACHINE CARDS (expanded, includes wastage) ══ */
+function machineCards(cid,machines,color,dept=''){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=Object.entries(machines).map(([name,m])=>{
+    const oee=+m.efficiency?.oee||0,ee=+m.efficiency?.ee||0;
+    const oc=oee>=85?C.success:oee>=70?C.warning:C.danger;
+    const isBag=dept==='bag';
+    const prod=isBag?((+(+m.productionPCS/1e6)).toFixed(2)+' M PCS'):((m.productionTons||0)+' T');
+    const metersM=(+(+m.productionMeters/1e6)).toFixed(3)+' M Mtrs';
+    const wst=m.waste?.overall||m.waste?.process||0;
+    const wastPct=m.productionTons?(+(+wst/((+m.productionTons||1)*1000)*100).toFixed(2)+'%'):'─';
+    const avail=m.efficiency?.availability||0;
+    const perf=m.efficiency?.performance||0;
+    const qual=m.efficiency?.quality||0;
+    const dt=m.downtime?.totalTechnical||0;
+    const mech=m.downtime?.mechanical||0;
+    const elec=m.downtime?.electrical||0;
+    const util=m.downtime?.utilities||0;
+    const pm=m.downtime?.preventiveMaintenance||0;
+    return `<div class="machine-card" style="--ac:${color}">
+      <div class="machine-name">${name}</div>
+      <div class="machine-stat"><span class="msl">Production</span><span class="msv">${prod}</span></div>
+      <div class="machine-stat"><span class="msl">Meters</span><span class="msv">${metersM}</span></div>
+      <div class="machine-stat"><span class="msl">EE%</span><span class="msv" style="color:${C.lightblue}">${ee}%</span></div>
+      <div class="machine-stat"><span class="msl">OEE%</span><span class="msv" style="color:${oc}">${oee}%</span></div>
+      <div class="machine-stat"><span class="msl">Avail%</span><span class="msv">${avail}%</span></div>
+      <div class="machine-stat"><span class="msl">Perf%</span><span class="msv">${perf}%</span></div>
+      <div class="machine-stat"><span class="msl">Quality%</span><span class="msv">${qual}%</span></div>
+      <div class="machine-stat"><span class="msl">% Wastage</span><span class="msv" style="color:${C.orange}">${wastPct}</span></div>
+      <div class="machine-stat"><span class="msl">Total DT</span><span class="msv">${dt} h</span></div>
+      <div class="machine-stat"><span class="msl">Mech DT</span><span class="msv">${mech} h</span></div>
+      <div class="machine-stat"><span class="msl">Elec DT</span><span class="msv">${elec} h</span></div>
+      <div class="machine-stat"><span class="msl">Util DT</span><span class="msv">${util} h</span></div>
+      <div class="machine-stat"><span class="msl">PM DT</span><span class="msv">${pm} h</span></div>
+      <div class="machine-bar"><div class="machine-bar-fill" style="width:${Math.min(100,oee)}%;background:${oc}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ══ INSIGHTS ══ */
+function renderInsights(c){
+  const el=document.getElementById('insights-bar');if(!el||!c)return;
+  const nw=+c.wastage?.net||0;
+  const avgOEE=(['printing','lamination','slitting','bagMaking'].reduce((s,dep)=>s+(+c[dep]?.totals?.avgOEE||0),0)/4).toFixed(1);
+  const avgEE=(['printing','lamination','slitting','bagMaking'].reduce((s,dep)=>s+(+c[dep]?.totals?.avgEE||0),0)/4).toFixed(1);
+  const totDT=['printing','lamination','slitting','bagMaking'].reduce((s,dep)=>{const dt=c.downtime?.[dep];return s+(+dt?.mechanical||0)+(+dt?.electrical||0)+(+dt?.utilities||0)+(+dt?.pm||0);},0).toFixed(1);
+  el.innerHTML=[
+    `<div class="chip">${nw>5?'⚠️':'✅'} Waste: <b>${nw}%</b></div>`,
+    `<div class="chip">${+avgEE<80?'🔴':+avgEE<90?'🟡':'🟢'} EE: <b>${avgEE}%</b></div>`,
+    `<div class="chip">${+avgOEE<70?'🔴':+avgOEE<85?'🟡':'🟢'} OEE: <b>${avgOEE}%</b></div>`,
+    `<div class="chip">🚚 Dispatch: <b>${c.dispatch?.total||0}T</b></div>`,
+    `<div class="chip">⚠️ NCR: <b>${c.quality?.ncr?.total||0}</b></div>`,
+    `<div class="chip">⏱️ Total DT: <b>${totDT}h</b></div>`,
+  ].join('');
+}
+
+/* ══ DASHBOARD ══ */
+function renderDashboard(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);
+  if(!c||!c.printing)return;
+  renderInsights(c);
+  /* All-dept EE/OEE averages */
+  const depts=['printing','lamination','slitting','bagMaking'];
+  const avgEE=+(depts.reduce((s,dep)=>s+(+c[dep]?.totals?.avgEE||0),0)/4).toFixed(1);
+  const avgOEE=+(depts.reduce((s,dep)=>s+(+c[dep]?.totals?.avgOEE||0),0)/4).toFixed(1);
+  const prevAvgEE=p?+(depts.reduce((s,dep)=>s+(+p[dep]?.totals?.avgEE||0),0)/4).toFixed(1):null;
+  const prevAvgOEE=p?+(depts.reduce((s,dep)=>s+(+p[dep]?.totals?.avgOEE||0),0)/4).toFixed(1):null;
+  /* Total technical downtime all depts */
+  const dt=c.downtime;
+  const totDT=depts.reduce((s,dep)=>{const d=dt?.[dep]||{};return s+(+d.mechanical||0)+(+d.electrical||0)+(+d.utilities||0)+(+d.pm||0);},0);
+  const prevTotDT=p?depts.reduce((s,dep)=>{const d=p.downtime?.[dep]||{};return s+(+d.mechanical||0)+(+d.electrical||0)+(+d.utilities||0)+(+d.pm||0);},0):null;
+
+  kpiCards('kpi-prod',[
+    {id:'pt',label:'Printing Tons',value:c.printing.totals.productionTons,unit:'T',icon:'🖨️',color:C.blue,...tpct(c.printing.totals.productionTons,p?.printing?.totals?.productionTons),tp:tpct(c.printing.totals.productionTons,p?.printing?.totals?.productionTons).pct,spark:getArr(d=>d.printing.totals.productionTons),target:TARGETS.printTons+' T',progress:(+c.printing.totals.productionTons/TARGETS.printTons)*100},
+    {id:'lt',label:'Lamination Tons',value:c.lamination.totals.productionTons,unit:'T',icon:'🔄',color:C.orange,...tpct(c.lamination.totals.productionTons,p?.lamination?.totals?.productionTons),tp:tpct(c.lamination.totals.productionTons,p?.lamination?.totals?.productionTons).pct,spark:getArr(d=>d.lamination.totals.productionTons),target:TARGETS.lamTons+' T',progress:(+c.lamination.totals.productionTons/TARGETS.lamTons)*100},
+    {id:'st',label:'Slitting Tons',value:c.slitting.totals.productionTons,unit:'T',icon:'✂️',color:C.green,...tpct(c.slitting.totals.productionTons,p?.slitting?.totals?.productionTons),tp:tpct(c.slitting.totals.productionTons,p?.slitting?.totals?.productionTons).pct,spark:getArr(d=>d.slitting.totals.productionTons),target:TARGETS.slitTons+' T',progress:(+c.slitting.totals.productionTons/TARGETS.slitTons)*100},
+    {id:'bp',label:'Bag Making PCS',value:(+c.bagMaking.totals.productionPCS/1e6).toFixed(2),unit:'M PCS',icon:'👜',color:C.purple,...tpct(c.bagMaking.totals.productionPCS,p?.bagMaking?.totals?.productionPCS),tp:tpct(c.bagMaking.totals.productionPCS,p?.bagMaking?.totals?.productionPCS).pct,spark:getArr(d=>d.bagMaking.totals.productionPCS/1e6),target:(TARGETS.bagPCS/1e6).toFixed(1)+'M',progress:(+c.bagMaking.totals.productionPCS/TARGETS.bagPCS)*100},
+  ]);
+  kpiCards('kpi-disp',[
+    {id:'nw',label:'Net Wastage %',value:c.wastage.net,unit:'%',icon:'♻️',color:C.red,tp:tpct(c.wastage.net,p?.wastage?.net).pct,trendUp:tpct(c.wastage.net,p?.wastage?.net).up===null?null:!tpct(c.wastage.net,p?.wastage?.net).up,spark:getArr(d=>d.wastage.net),target:'<'+TARGETS.netWaste+'%',progress:Math.max(0,100-(+c.wastage.net/TARGETS.netWaste)*100)},
+    {id:'upd',label:'UP Dispatch',value:c.dispatch.universalPackaging,unit:'T',icon:'🚚',color:C.teal,...tpct(c.dispatch.universalPackaging,p?.dispatch?.universalPackaging),tp:tpct(c.dispatch.universalPackaging,p?.dispatch?.universalPackaging).pct,spark:getArr(d=>d.dispatch.universalPackaging),target:TARGETS.upDispatch+' T',progress:(+c.dispatch.universalPackaging/TARGETS.upDispatch)*100},
+    {id:'ufd',label:'UF Dispatch',value:c.dispatch.universalFilms,unit:'T',icon:'🎞️',color:C.lightblue,...tpct(c.dispatch.universalFilms,p?.dispatch?.universalFilms),tp:tpct(c.dispatch.universalFilms,p?.dispatch?.universalFilms).pct,spark:getArr(d=>d.dispatch.universalFilms),target:TARGETS.ufDispatch+' T',progress:(+c.dispatch.universalFilms/TARGETS.ufDispatch)*100},
+    {id:'exd',label:'Export Dispatch',value:c.dispatch.export,unit:'T',icon:'🌍',color:C.green,...tpct(c.dispatch.export,p?.dispatch?.export),tp:tpct(c.dispatch.export,p?.dispatch?.export).pct,spark:getArr(d=>d.dispatch.export),target:TARGETS.expDispatch+' T',progress:(+c.dispatch.export/TARGETS.expDispatch)*100},
+  ]);
+  /* Row 3: All-dept EE, OEE, NCR, Total Technical DT */
+  kpiCards('kpi-eff-dt',[
+    {id:'ee',label:'Avg EE% (All Depts)',value:avgEE,unit:'%',icon:'⚡',color:C.gold,...tpct(avgEE,prevAvgEE),tp:tpct(avgEE,prevAvgEE).pct,spark:getArr(d=>depts.reduce((s,dep)=>s+(+d[dep]?.totals?.avgEE||0),0)/4),target:'>'+TARGETS.ee+'%',progress:(avgEE/TARGETS.ee)*100},
+    {id:'oee',label:'Avg OEE% (All Depts)',value:avgOEE,unit:'%',icon:'⚙️',color:C.blue,...tpct(avgOEE,prevAvgOEE),tp:tpct(avgOEE,prevAvgOEE).pct,spark:getArr(d=>depts.reduce((s,dep)=>s+(+d[dep]?.totals?.avgOEE||0),0)/4),target:'>'+TARGETS.oee+'%',progress:(avgOEE/TARGETS.oee)*100},
+    {id:'ncr',label:'Total NCR',value:c.quality.ncr.total,unit:'',icon:'⚠️',color:C.orange,tp:tpct(c.quality.ncr.total,p?.quality?.ncr?.total).pct,trendUp:tpct(c.quality.ncr.total,p?.quality?.ncr?.total).up===null?null:!tpct(c.quality.ncr.total,p?.quality?.ncr?.total).up,spark:getArr(d=>d.quality.ncr.total),target:'<'+TARGETS.totalNCR,progress:Math.max(0,100-(+c.quality.ncr.total/TARGETS.totalNCR)*100)},
+    {id:'tdt',label:'Total Tech Downtime',value:totDT.toFixed(1),unit:'hrs',icon:'⏱️',color:C.gray,...tpct(totDT,prevTotDT),tp:tpct(totDT,prevTotDT).pct,trendUp:tpct(totDT,prevTotDT).up===null?null:!tpct(totDT,prevTotDT).up,spark:getArr(d=>depts.reduce((s,dep)=>{const x=d.downtime?.[dep]||{};return s+(+x.mechanical||0)+(+x.electrical||0)+(+x.utilities||0)+(+x.pm||0);},0))},
+  ]);
+
+  /* Production Trend chart - respects unit slicer */
+  renderProdTrendChart(cats);
+
+  const wa=c.wastage;
+  const wPct=[+wa.printedApproval,+wa.extraTrim,+wa.technical,+(wa.net-wa.technical-wa.printedApproval-wa.extraTrim)].map(v=>Math.max(0,v));
+  donutChart('ch-waste-donut',['Approval %','Extra Trim %','Technical %','Process %'],wPct,[C.orange,C.warning,C.gray,C.blue],'Net%');
+  barChart('ch-ee-dept',[{name:'EE%',data:depts.map(dep=>+c[dep]?.totals?.avgEE||0)}],['Printing','Lamination','Slitting','Bag Making'],false,false,'%');
+  barChart('ch-oee-dept',[{name:'OEE%',data:depts.map(dep=>+c[dep]?.totals?.avgOEE||0)}],['Printing','Lamination','Slitting','Bag Making'],false,false,'%');
+  lineChart('ch-dispatch-trend',[{name:'UP',data:getArr(d=>d.dispatch.universalPackaging)},{name:'UF',data:getArr(d=>d.dispatch.universalFilms)},{name:'Export',data:getArr(d=>d.dispatch.export)}],cats,'T');
+  donutChart('ch-ncr-donut',['Printing','Lamination','Slitting','Bag Making'],[c.quality.ncr.printing.count,c.quality.ncr.lamination.count,c.quality.ncr.slitting.count,c.quality.ncr.bagMaking.count],[C.blue,C.orange,C.green,C.purple],'NCR');
+  barChart('ch-dt-stacked',[
+    {name:'Mechanical',data:depts.map(dep=>+c.downtime[dep].mechanical)},
+    {name:'Electrical',data:depts.map(dep=>+c.downtime[dep].electrical)},
+    {name:'Utilities',data:depts.map(dep=>+c.downtime[dep].utilities)},
+    {name:'P.Maint.',data:depts.map(dep=>+c.downtime[dep].pm)},
+  ],['Printing','Lamination','Slitting','Bag Making'],false,true,'h');
+}
+
+function renderProdTrendChart(cats){
+  cats=cats||last12().map(mLabel);
+  if(prodUnit==='tons'){
+    lineChart('ch-prod-trend',[
+      {name:'Printing',data:getArr(d=>d.printing.totals.productionTons)},
+      {name:'Lamination',data:getArr(d=>d.lamination.totals.productionTons)},
+      {name:'Slitting',data:getArr(d=>d.slitting.totals.productionTons)},
+    ],cats,'T');
+  } else {
+    lineChart('ch-prod-trend',[
+      {name:'Printing (M Mtr)',data:getArr(d=>+(d.printing.totals.productionMeters/1e6).toFixed(3))},
+      {name:'Lamination (M Mtr)',data:getArr(d=>+(d.lamination.totals.productionMeters/1e6).toFixed(3))},
+      {name:'Slitting (M Mtr)',data:getArr(d=>+(d.slitting.totals.productionMeters/1e6).toFixed(3))},
+    ],cats,' M Mtr');
+  }
+}
+function setProdUnit(u){
+  prodUnit=u;
+  ['tons','meters'].forEach(x=>{const b=document.getElementById('prod-btn-'+x);if(b)b.classList.toggle('active',x===u);});
+  renderProdTrendChart();
+}
+
+/* ══ EFFICIENCY ══ */
+function renderEfficiency(){
+  const c=curr(),cats=last12().map(mLabel);if(!c.printing)return;
+  const depts=['printing','lamination','slitting','bagMaking'];
+  const deptLabels={printing:'Printing',lamination:'Lamination',slitting:'Slitting',bagMaking:'Bag Making'};
+  const deptColors={printing:C.blue,lamination:C.orange,slitting:C.green,bagMaking:C.purple};
+  const machineNames={
+    printing:['Roto Gravure 01','Roto Gravure 02'],
+    lamination:['Super Simplex 01','Super Simplex 02','Comexi','Super Combi'],
+    slitting:['Comexi-01 (SM01)','Comexi-02 (SM02)','Web Control (SM03)','Yo Den (SM04)'],
+    bagMaking:['Box Pouch','Center Seal','Weld Seal','New Stand-Up Pouch','Old Stand-Up Pouch'],
+  };
+
+  /* ROW 1: EE% – one gauge per department (overall avgEE) */
+  const eeRow=document.getElementById('ee-gauges-row');
+  if(eeRow){
+    const deptEE=depts.map(dep=>({dep,label:deptLabels[dep],val:+c[dep]?.totals?.avgEE||0,col:deptColors[dep]}));
+    eeRow.innerHTML=deptEE.map((m,i)=>`<div class="gauge-card"><div class="gauge-lbl" style="color:${m.col}">${m.label}</div><div id="eg-ee-${i}"></div></div>`).join('');
+    setTimeout(()=>deptEE.forEach((m,i)=>gaugeChart(`eg-ee-${i}`,m.val,'EE%',[80,90],155)),60);
+  }
+  /* ROW 2: OEE% – one gauge per department (overall avgOEE) */
+  const oeeRow=document.getElementById('oee-gauges-row');
+  if(oeeRow){
+    const deptOEE=depts.map(dep=>({dep,label:deptLabels[dep],val:+c[dep]?.totals?.avgOEE||0,col:deptColors[dep]}));
+    oeeRow.innerHTML=deptOEE.map((m,i)=>`<div class="gauge-card"><div class="gauge-lbl" style="color:${m.col}">${m.label}</div><div id="eg-oee-${i}"></div></div>`).join('');
+    setTimeout(()=>deptOEE.forEach((m,i)=>gaugeChart(`eg-oee-${i}`,m.val,'OEE%',[70,85],155)),120);
+  }
+
+  /* PRINTING TAB: only EE & OEE KPIs */
+  kpiCards('eff-p-kpi',[
+    {id:'pe-ee',label:'% EE',value:c.printing.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,spark:getArr(d=>d.printing.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+c.printing.totals.avgEE/TARGETS.ee)*100},
+    {id:'pe-oee',label:'% OEE',value:c.printing.totals.avgOEE,unit:'%',icon:'⚙️',color:C.blue,spark:getArr(d=>d.printing.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+c.printing.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('eff-p-mc',c.printing.machines,C.blue,'printing');
+  lineChart('ch-ee-p',[{name:'RG01',data:getArr(d=>d.printing.machines['Roto Gravure 01']?.efficiency?.ee)},{name:'RG02',data:getArr(d=>d.printing.machines['Roto Gravure 02']?.efficiency?.ee)},{name:'Overall',data:getArr(d=>d.printing.totals.avgEE)}],cats,'%');
+  lineChart('ch-oee-p',[{name:'RG01',data:getArr(d=>d.printing.machines['Roto Gravure 01']?.efficiency?.oee)},{name:'RG02',data:getArr(d=>d.printing.machines['Roto Gravure 02']?.efficiency?.oee)},{name:'Overall',data:getArr(d=>d.printing.totals.avgOEE)}],cats,'%');
+  const pm=Object.entries(c.printing.machines);
+  barChart('ch-oee-bk-p',[{name:'Avail%',data:pm.map(([,m])=>+m.efficiency.availability)},{name:'Perf%',data:pm.map(([,m])=>+m.efficiency.performance)},{name:'Qual%',data:pm.map(([,m])=>+m.efficiency.quality)}],pm.map(([n])=>n),false,false,'%');
+
+  /* LAMINATION TAB: EE & OEE only */
+  kpiCards('eff-l-kpi',[
+    {id:'le-ee',label:'% EE',value:c.lamination.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,spark:getArr(d=>d.lamination.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+c.lamination.totals.avgEE/TARGETS.ee)*100},
+    {id:'le-oee',label:'% OEE',value:c.lamination.totals.avgOEE,unit:'%',icon:'⚙️',color:C.orange,spark:getArr(d=>d.lamination.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+c.lamination.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('eff-l-mc',c.lamination.machines,C.orange,'lamination');
+  const lmn=Object.keys(c.lamination.machines);
+  lineChart('ch-ee-l',lmn.map(n=>({name:n.replace('Super ','S.'),data:getArr(d=>d.lamination.machines[n]?.efficiency?.ee)})),cats,'%');
+  lineChart('ch-oee-l',lmn.map(n=>({name:n.replace('Super ','S.'),data:getArr(d=>d.lamination.machines[n]?.efficiency?.oee)})),cats,'%');
+  const lm=Object.entries(c.lamination.machines);
+  barChart('ch-oee-bk-l',[{name:'Avail%',data:lm.map(([,m])=>+m.efficiency.availability)},{name:'Perf%',data:lm.map(([,m])=>+m.efficiency.performance)},{name:'Qual%',data:lm.map(([,m])=>+m.efficiency.quality)}],lm.map(([n])=>n.replace('Super ','S.')),false,false,'%');
+
+  /* SLITTING TAB: EE & OEE only */
+  kpiCards('eff-s-kpi',[
+    {id:'se-ee',label:'% EE',value:c.slitting.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,spark:getArr(d=>d.slitting.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+c.slitting.totals.avgEE/TARGETS.ee)*100},
+    {id:'se-oee',label:'% OEE',value:c.slitting.totals.avgOEE,unit:'%',icon:'⚙️',color:C.green,spark:getArr(d=>d.slitting.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+c.slitting.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('eff-s-mc',c.slitting.machines,C.green,'slitting');
+  const smn=Object.keys(c.slitting.machines);
+  lineChart('ch-ee-s',smn.map(n=>({name:n,data:getArr(d=>d.slitting.machines[n]?.efficiency?.ee)})),cats,'%');
+  lineChart('ch-oee-s',smn.map(n=>({name:n,data:getArr(d=>d.slitting.machines[n]?.efficiency?.oee)})),cats,'%');
+  const sm=Object.entries(c.slitting.machines);
+  barChart('ch-oee-bk-s',[{name:'Avail%',data:sm.map(([,m])=>+m.efficiency.availability)},{name:'Perf%',data:sm.map(([,m])=>+m.efficiency.performance)},{name:'Qual%',data:sm.map(([,m])=>+m.efficiency.quality)}],sm.map(([n])=>n),false,false,'%');
+
+  /* BAG MAKING TAB: EE & OEE only */
+  kpiCards('eff-b-kpi',[
+    {id:'be-ee',label:'% EE',value:c.bagMaking.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,spark:getArr(d=>d.bagMaking.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+c.bagMaking.totals.avgEE/TARGETS.ee)*100},
+    {id:'be-oee',label:'% OEE',value:c.bagMaking.totals.avgOEE,unit:'%',icon:'⚙️',color:C.purple,spark:getArr(d=>d.bagMaking.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+c.bagMaking.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('eff-b-mc',c.bagMaking.machines,C.purple,'bag');
+  const bmn=Object.keys(c.bagMaking.machines);
+  lineChart('ch-ee-b',bmn.map(n=>({name:n,data:getArr(d=>d.bagMaking.machines[n]?.efficiency?.ee)})),cats,'%');
+  lineChart('ch-oee-b',bmn.map(n=>({name:n,data:getArr(d=>d.bagMaking.machines[n]?.efficiency?.oee)})),cats,'%');
+  const bm=Object.entries(c.bagMaking.machines);
+  barChart('ch-oee-bk-b',[{name:'Avail%',data:bm.map(([,m])=>+m.efficiency.availability)},{name:'Perf%',data:bm.map(([,m])=>+m.efficiency.performance)},{name:'Qual%',data:bm.map(([,m])=>+m.efficiency.quality)}],bm.map(([n])=>n),false,false,'%');
+}
+
+/* ══ INK ══ */
+function renderInk(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.ink)return;
+  const ink=c.ink;
+  kpiCards('kpi-ink',[
+    {id:'ii',label:'% Ink Consumption',value:ink.inkConsumptionPercent,unit:'%',icon:'🖌️',color:C.blue,...tpct(ink.inkConsumptionPercent,p?.ink?.inkConsumptionPercent),tp:tpct(ink.inkConsumptionPercent,p?.ink?.inkConsumptionPercent).pct,spark:getArr(d=>d.ink.inkConsumptionPercent)},
+    {id:'is',label:'% Solvent',value:ink.solventConsumptionPercent,unit:'%',icon:'🧪',color:C.orange,...tpct(ink.solventConsumptionPercent,p?.ink?.solventConsumptionPercent),tp:tpct(ink.solventConsumptionPercent,p?.ink?.solventConsumptionPercent).pct,spark:getArr(d=>d.ink.solventConsumptionPercent)},
+    {id:'ifs',label:'Fresh Ink Stock',value:(+ink.freshInkStock/1000).toFixed(1),unit:'MT',icon:'🪣',color:C.green,...tpct(ink.freshInkStock,p?.ink?.freshInkStock),tp:tpct(ink.freshInkStock,p?.ink?.freshInkStock).pct,spark:getArr(d=>d.ink.freshInkStock/1000)},
+    {id:'ips',label:'Press Return Stock',value:(+ink.pressReturnStock/1000).toFixed(1),unit:'MT',icon:'♻️',color:C.teal,...tpct(ink.pressReturnStock,p?.ink?.pressReturnStock),tp:tpct(ink.pressReturnStock,p?.ink?.pressReturnStock).pct,spark:getArr(d=>d.ink.pressReturnStock/1000)},
+  ]);
+  lineChart('ch-ink-trend',[{name:'% Ink',data:getArr(d=>d.ink.inkConsumptionPercent)},{name:'% Solvent',data:getArr(d=>d.ink.solventConsumptionPercent)}],cats,'%');
+  donutChart('ch-ink-sup',['HTI','DIC Pakistan','Siegwerk','Others'],[+ink.suppliers.hti,+ink.suppliers.dicPakistan,+ink.suppliers.siegwerk,+ink.suppliers.others],[C.blue,C.orange,C.green,C.gray],'KG');
+  /* Fresh consumed vs Press return consumed in Tons */
+  lineChart('ch-ink-consumed',[{name:'Fresh Ink Consumed (T)',data:getArr(d=>+d.ink.freshConsumedTons||+(+d.ink.freshInkStock/1000*.85).toFixed(2))},{name:'Press Return Consumed (T)',data:getArr(d=>+d.ink.pressReturnConsumedTons||+(+d.ink.pressReturnStock/1000*.6).toFixed(2))}],cats,' T');
+  lineChart('ch-ink-stock',[{name:'Fresh Stock',data:getArr(d=>d.ink.freshInkStock)},{name:'Press Return',data:getArr(d=>d.ink.pressReturnStock)}],cats,' KG');
+  lineChart('ch-ink-ot',[{name:'Weekday',data:getArr(d=>d.ink.overtime?.weekday||0)},{name:'Holiday',data:getArr(d=>d.ink.overtime?.holiday||0)},{name:'Gazetted',data:getArr(d=>d.ink.overtime?.gazetted||0)}],cats,' h');
+}
+
+/* ══ PRINTING ══ */
+function renderPrinting(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.printing)return;
+  const pr=c.printing;
+  const rg01=pr.machines['Roto Gravure 01']||{efficiency:{},downtime:{},waste:{}};
+  const pTons=+pr.totals.productionTons||1;
+  const prodWastePct=+(+rg01.waste.process/(pTons*1000)*100).toFixed(2);
+  const aprWastePct=+(+rg01.waste.approval/(pTons*1000)*100).toFixed(2);
+  const totDT=Object.values(pr.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0).toFixed(1);
+  const totMetersM=(+pr.totals.productionMeters/1e6).toFixed(3);
+  kpiCards('kpi-print',[
+    {id:'pt',label:'Printing Tons',value:pr.totals.productionTons,unit:'T',icon:'🖨️',color:C.blue,...tpct(pr.totals.productionTons,p?.printing?.totals?.productionTons),tp:tpct(pr.totals.productionTons,p?.printing?.totals?.productionTons).pct,spark:getArr(d=>d.printing.totals.productionTons),target:TARGETS.printTons+' T',progress:(+pr.totals.productionTons/TARGETS.printTons)*100},
+    {id:'pm',label:'Meters',value:totMetersM,unit:'M Mtrs',icon:'📏',color:C.lightblue,spark:getArr(d=>+(d.printing.totals.productionMeters/1e6).toFixed(3))},
+    {id:'pj',label:'Job Settings',value:Object.values(pr.machines).reduce((s,m)=>s+(+m.jobSettings||0),0),unit:'',icon:'🔧',color:C.gray,spark:getArr(d=>Object.values(d.printing.machines).reduce((s,m)=>s+(+m.jobSettings||0),0))},
+    {id:'ppw',label:'% Prod Waste',value:prodWastePct,unit:'%',icon:'♻️',color:C.red,spark:getArr(d=>{const r=Object.values(d.printing.machines)[0]?.waste?.process||0;return +(r/(+d.printing.totals.productionTons*10||1)).toFixed(2);})},
+    {id:'pdt',label:'Total Tech DT',value:totDT,unit:'h',icon:'⏱️',color:C.orange,spark:getArr(d=>Object.values(d.printing.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0))},
+    {id:'paw',label:'% Approval Waste',value:aprWastePct,unit:'%',icon:'📋',color:C.warning,spark:getArr(d=>{const r=Object.values(d.printing.machines)[0]?.waste?.approval||0;return +(r/(+d.printing.totals.productionTons*10||1)).toFixed(2);})},
+    {id:'pee',label:'% EE',value:pr.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,...tpct(pr.totals.avgEE,p?.printing?.totals?.avgEE),tp:tpct(pr.totals.avgEE,p?.printing?.totals?.avgEE).pct,spark:getArr(d=>d.printing.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+pr.totals.avgEE/TARGETS.ee)*100},
+    {id:'poee',label:'% OEE',value:pr.totals.avgOEE,unit:'%',icon:'⚙️',color:C.blue,...tpct(pr.totals.avgOEE,p?.printing?.totals?.avgOEE),tp:tpct(pr.totals.avgOEE,p?.printing?.totals?.avgOEE).pct,spark:getArr(d=>d.printing.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+pr.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('print-mc',pr.machines,C.blue,'printing');
+  renderPrintProdChart(cats);
+  renderPrintWasteChart(cats);
+  const mns=Object.keys(pr.machines);
+  barChart('ch-pr-eff',[{name:'EE%',data:mns.map(n=>+pr.machines[n]?.efficiency?.ee||0)},{name:'OEE%',data:mns.map(n=>+pr.machines[n]?.efficiency?.oee||0)}],mns,false,false,'%');
+  const m0=pr.machines[mns[0]]?.waste||{};
+  donutChart('ch-pr-waste',['Process','Technical','Approval'],[+m0.process||0,+m0.technical||0,+m0.approval||0],[C.blue,C.orange,C.warning],'KG');
+  barChart('ch-pr-dt',[{name:'Mechanical',data:mns.map(n=>+pr.machines[n]?.downtime?.mechanical||0)},{name:'Electrical',data:mns.map(n=>+pr.machines[n]?.downtime?.electrical||0)},{name:'Utilities',data:mns.map(n=>+pr.machines[n]?.downtime?.utilities||0)},{name:'PM',data:mns.map(n=>+pr.machines[n]?.downtime?.preventiveMaintenance||0)}],mns,false,true,'h');
+  lineChart('ch-pr-ot',[{name:'Weekday',data:getArr(d=>d.printing.overtime?.weekday||0)},{name:'Holiday',data:getArr(d=>d.printing.overtime?.holiday||0)},{name:'Gazetted',data:getArr(d=>d.printing.overtime?.gazetted||0)}],cats,' h');
+}
+function renderPrintProdChart(cats){
+  cats=cats||last12().map(mLabel);
+  const mns=Object.keys(curr().printing?.machines||{});
+  if(printUnit==='tons'){
+    lineChart('ch-pr-prod',mns.map(n=>({name:n,data:getArr(d=>d.printing.machines[n]?.productionTons)})),cats,'T');
+  } else {
+    lineChart('ch-pr-prod',mns.map(n=>({name:n,data:getArr(d=>+(+d.printing.machines[n]?.productionMeters/1e6).toFixed(3))})),cats,' M Mtr');
+  }
+}
+function renderPrintWasteChart(cats){
+  cats=cats||last12().map(mLabel);
+  const mns=Object.keys(curr().printing?.machines||{});
+  if(printWasteUnit==='kg'){
+    lineChart('ch-pr-waste-trend',mns.map(n=>({name:n+' Waste',data:getArr(d=>+d.printing.machines[n]?.waste?.overall||0)})),cats,' KG');
+  } else {
+    lineChart('ch-pr-waste-trend',mns.map(n=>({name:n+' Waste%',data:getArr(d=>{const w=+d.printing.machines[n]?.waste?.overall||0;const t=+d.printing.machines[n]?.productionTons||1;return +(w/(t*1000)*100).toFixed(2);})})),cats,'%');
+  }
+}
+function setPrintUnit(u){printUnit=u;['tons','meters'].forEach(x=>{const b=document.getElementById('pr-btn-'+x);if(b)b.classList.toggle('active',x===u);});renderPrintProdChart();}
+function setPrWasteUnit(u){printWasteUnit=u;['kg','pct'].forEach(x=>{const b=document.getElementById('pr-wbtn-'+x);if(b)b.classList.toggle('active',x===u);});renderPrintWasteChart();}
+
+/* ══ LAMINATION ══ */
+function renderLamination(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.lamination)return;
+  const lam=c.lamination,lT=+lam.totals.productionTons||1;
+  const totDT=Object.values(lam.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0).toFixed(1);
+  const totMetersM=(+lam.totals.productionMeters/1e6).toFixed(3);
+  kpiCards('kpi-lam',[
+    {id:'lt',label:'Lamination Tons',value:lam.totals.productionTons,unit:'T',icon:'🔄',color:C.orange,...tpct(lam.totals.productionTons,p?.lamination?.totals?.productionTons),tp:tpct(lam.totals.productionTons,p?.lamination?.totals?.productionTons).pct,spark:getArr(d=>d.lamination.totals.productionTons),target:TARGETS.lamTons+' T',progress:(+lam.totals.productionTons/TARGETS.lamTons)*100},
+    {id:'lm',label:'Meters',value:totMetersM,unit:'M Mtrs',icon:'📏',color:C.lightblue,spark:getArr(d=>+(d.lamination.totals.productionMeters/1e6).toFixed(3))},
+    {id:'lwip',label:'Lam WIP Stock',value:(+lam.laminatedWIPStock/1000).toFixed(1),unit:'MT',icon:'📦',color:C.teal,spark:getArr(d=>d.lamination.laminatedWIPStock/1000)},
+    {id:'ldt',label:'Total Tech DT',value:totDT,unit:'h',icon:'⏱️',color:C.gray,spark:getArr(d=>Object.values(d.lamination.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0))},
+    {id:'lee',label:'% EE',value:lam.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,...tpct(lam.totals.avgEE,p?.lamination?.totals?.avgEE),tp:tpct(lam.totals.avgEE,p?.lamination?.totals?.avgEE).pct,spark:getArr(d=>d.lamination.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+lam.totals.avgEE/TARGETS.ee)*100},
+    {id:'loee',label:'% OEE',value:lam.totals.avgOEE,unit:'%',icon:'⚙️',color:C.orange,...tpct(lam.totals.avgOEE,p?.lamination?.totals?.avgOEE),tp:tpct(lam.totals.avgOEE,p?.lamination?.totals?.avgOEE).pct,spark:getArr(d=>d.lamination.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+lam.totals.avgOEE/TARGETS.oee)*100},
+    {id:'ladh',label:'Adhesive Stock',value:(+lam.adhesiveStock/1000).toFixed(1),unit:'MT',icon:'🧴',color:C.purple,spark:getArr(d=>d.lamination.adhesiveStock/1000)},
+  ]);
+  machineCards('lam-mc',lam.machines,C.orange,'lamination');
+  const mns=Object.keys(lam.machines);
+  renderLamProdChart(cats,mns);
+  renderLamWasteChart(cats,mns);
+  barChart('ch-la-eff',[{name:'EE%',data:mns.map(n=>+lam.machines[n]?.efficiency?.ee||0)},{name:'OEE%',data:mns.map(n=>+lam.machines[n]?.efficiency?.oee||0)}],mns.map(n=>n.replace('Super ','S.')),false,false,'%');
+  barChart('ch-la-dt',[{name:'Mechanical',data:mns.map(n=>+lam.machines[n]?.downtime?.mechanical||0)},{name:'Electrical',data:mns.map(n=>+lam.machines[n]?.downtime?.electrical||0)},{name:'Utilities',data:mns.map(n=>+lam.machines[n]?.downtime?.utilities||0)},{name:'PM',data:mns.map(n=>+lam.machines[n]?.downtime?.preventiveMaintenance||0)}],mns.map(n=>n.replace('Super ','S.')),false,true,'h');
+  lineChart('ch-la-ot',[{name:'Weekday',data:getArr(d=>d.lamination.overtime?.weekday||0)},{name:'Holiday',data:getArr(d=>d.lamination.overtime?.holiday||0)},{name:'Gazetted',data:getArr(d=>d.lamination.overtime?.gazetted||0)}],cats,' h');
+}
+function renderLamProdChart(cats,mns){
+  cats=cats||last12().map(mLabel);mns=mns||Object.keys(curr().lamination?.machines||{});
+  if(lamUnit==='tons'){lineChart('ch-la-prod',mns.map(n=>({name:n.replace('Super ','S.'),data:getArr(d=>d.lamination.machines[n]?.productionTons)})),cats,'T');}
+  else{lineChart('ch-la-prod',mns.map(n=>({name:n.replace('Super ','S.'),data:getArr(d=>+(+d.lamination.machines[n]?.productionMeters/1e6).toFixed(3))})),cats,' M Mtr');}
+}
+function renderLamWasteChart(cats,mns){
+  cats=cats||last12().map(mLabel);mns=mns||Object.keys(curr().lamination?.machines||{});
+  if(lamWasteUnit==='kg'){lineChart('ch-la-waste-trend',mns.map(n=>({name:n.replace('Super ','S.')+' Waste',data:getArr(d=>+d.lamination.machines[n]?.waste?.overall||0)})),cats,' KG');}
+  else{lineChart('ch-la-waste-trend',mns.map(n=>({name:n.replace('Super ','S.')+' Waste%',data:getArr(d=>{const w=+d.lamination.machines[n]?.waste?.overall||0;const t=+d.lamination.machines[n]?.productionTons||1;return +(w/(t*1000)*100).toFixed(2);})})),cats,'%');}
+}
+function setLamUnit(u){lamUnit=u;['tons','meters'].forEach(x=>{const b=document.getElementById('la-btn-'+x);if(b)b.classList.toggle('active',x===u);});renderLamProdChart();}
+function setLamWasteUnit(u){lamWasteUnit=u;['kg','pct'].forEach(x=>{const b=document.getElementById('la-wbtn-'+x);if(b)b.classList.toggle('active',x===u);});renderLamWasteChart();}
+
+/* ══ SLITTING ══ */
+function renderSlitting(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.slitting)return;
+  const slit=c.slitting,sT=+slit.totals.productionTons||1;
+  const fm=Object.values(slit.machines)[0]?.waste||{};
+  const prodWPct=+(+fm.process/(sT*1000)*100).toFixed(2);
+  const etPct=+(+fm.extraTrim/(sT*1000)*100).toFixed(2);
+  const totDT=Object.values(slit.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0).toFixed(1);
+  const totMetersM=(+slit.totals.productionMeters/1e6).toFixed(3);
+  kpiCards('kpi-slit',[
+    {id:'st',label:'Slitting Tons',value:slit.totals.productionTons,unit:'T',icon:'✂️',color:C.green,...tpct(slit.totals.productionTons,p?.slitting?.totals?.productionTons),tp:tpct(slit.totals.productionTons,p?.slitting?.totals?.productionTons).pct,spark:getArr(d=>d.slitting.totals.productionTons),target:TARGETS.slitTons+' T',progress:(+slit.totals.productionTons/TARGETS.slitTons)*100},
+    {id:'sm',label:'Meters',value:totMetersM,unit:'M Mtrs',icon:'📏',color:C.lightblue,spark:getArr(d=>+(d.slitting.totals.productionMeters/1e6).toFixed(3))},
+    {id:'swip',label:'WIP Stock',value:(+slit.laminatedWIPStock/1000).toFixed(1),unit:'MT',icon:'📦',color:C.teal,spark:getArr(d=>d.slitting.laminatedWIPStock/1000)},
+    {id:'sdt',label:'Total Tech DT',value:totDT,unit:'h',icon:'⏱️',color:C.gray,spark:getArr(d=>Object.values(d.slitting.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0))},
+    {id:'spw',label:'% Prod Waste',value:prodWPct,unit:'%',icon:'♻️',color:C.red,spark:getArr(d=>{const f=Object.values(d.slitting.machines)[0]?.waste?.process||0;return +(f/(+d.slitting.totals.productionTons*10||1)).toFixed(2);})},
+    {id:'set',label:'% Extra Trim',value:etPct,unit:'%',icon:'✂️',color:C.orange,spark:getArr(d=>{const f=Object.values(d.slitting.machines)[0]?.waste?.extraTrim||0;return +(f/(+d.slitting.totals.productionTons*10||1)).toFixed(2);})},
+    {id:'see',label:'% EE',value:slit.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,...tpct(slit.totals.avgEE,p?.slitting?.totals?.avgEE),tp:tpct(slit.totals.avgEE,p?.slitting?.totals?.avgEE).pct,spark:getArr(d=>d.slitting.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+slit.totals.avgEE/TARGETS.ee)*100},
+    {id:'soee',label:'% OEE',value:slit.totals.avgOEE,unit:'%',icon:'⚙️',color:C.green,...tpct(slit.totals.avgOEE,p?.slitting?.totals?.avgOEE),tp:tpct(slit.totals.avgOEE,p?.slitting?.totals?.avgOEE).pct,spark:getArr(d=>d.slitting.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+slit.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('slit-mc',slit.machines,C.green,'slitting');
+  const mns=Object.keys(slit.machines);
+  renderSlitProdChart(cats,mns);
+  renderSlitWasteChart(cats,mns);
+  barChart('ch-sl-eff',[{name:'EE%',data:mns.map(n=>+slit.machines[n]?.efficiency?.ee||0)},{name:'OEE%',data:mns.map(n=>+slit.machines[n]?.efficiency?.oee||0)}],mns,false,false,'%');
+  barChart('ch-sl-dt',[{name:'Mechanical',data:mns.map(n=>+slit.machines[n]?.downtime?.mechanical||0)},{name:'Electrical',data:mns.map(n=>+slit.machines[n]?.downtime?.electrical||0)},{name:'Utilities',data:mns.map(n=>+slit.machines[n]?.downtime?.utilities||0)},{name:'PM',data:mns.map(n=>+slit.machines[n]?.downtime?.preventiveMaintenance||0)}],mns,false,true,'h',320);
+  lineChart('ch-sl-ot',[{name:'Weekday',data:getArr(d=>d.slitting.overtime?.weekday||0)},{name:'Holiday',data:getArr(d=>d.slitting.overtime?.holiday||0)},{name:'Gazetted',data:getArr(d=>d.slitting.overtime?.gazetted||0)}],cats,' h');
+}
+function renderSlitProdChart(cats,mns){
+  cats=cats||last12().map(mLabel);mns=mns||Object.keys(curr().slitting?.machines||{});
+  if(slitUnit==='tons'){lineChart('ch-sl-prod',mns.map(n=>({name:n,data:getArr(d=>d.slitting.machines[n]?.productionTons)})),cats,'T');}
+  else{lineChart('ch-sl-prod',mns.map(n=>({name:n,data:getArr(d=>+(+d.slitting.machines[n]?.productionMeters/1e6).toFixed(3))})),cats,' M Mtr');}
+}
+function renderSlitWasteChart(cats,mns){
+  cats=cats||last12().map(mLabel);mns=mns||Object.keys(curr().slitting?.machines||{});
+  if(slitWasteUnit==='kg'){lineChart('ch-sl-waste-trend',mns.map(n=>({name:n+' Waste',data:getArr(d=>+d.slitting.machines[n]?.waste?.overall||0)})),cats,' KG');}
+  else{lineChart('ch-sl-waste-trend',mns.map(n=>({name:n+' Waste%',data:getArr(d=>{const w=+d.slitting.machines[n]?.waste?.overall||0;const t=+d.slitting.machines[n]?.productionTons||1;return +(w/(t*1000)*100).toFixed(2);})})),cats,'%');}
+}
+function setSlitUnit(u){slitUnit=u;['tons','meters'].forEach(x=>{const b=document.getElementById('sl-btn-'+x);if(b)b.classList.toggle('active',x===u);});renderSlitProdChart();}
+function setSlitWasteUnit(u){slitWasteUnit=u;['kg','pct'].forEach(x=>{const b=document.getElementById('sl-wbtn-'+x);if(b)b.classList.toggle('active',x===u);});renderSlitWasteChart();}
+
+/* ══ BAG MAKING ══ */
+function renderBagMaking(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.bagMaking)return;
+  const bag=c.bagMaking;
+  const totDT=Object.values(bag.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0).toFixed(1);
+  const totMetersM=(+bag.totals.productionMeters/1e6).toFixed(3);
+  kpiCards('kpi-bag',[
+    {id:'bp',label:'Bag Making PCS',value:(+bag.totals.productionPCS/1e6).toFixed(2),unit:'M PCS',icon:'👜',color:C.purple,...tpct(bag.totals.productionPCS,p?.bagMaking?.totals?.productionPCS),tp:tpct(bag.totals.productionPCS,p?.bagMaking?.totals?.productionPCS).pct,spark:getArr(d=>d.bagMaking.totals.productionPCS/1e6),target:(TARGETS.bagPCS/1e6).toFixed(1)+'M',progress:(+bag.totals.productionPCS/TARGETS.bagPCS)*100},
+    {id:'bm',label:'Meters',value:totMetersM,unit:'M Mtrs',icon:'📏',color:C.lightblue,spark:getArr(d=>+(d.bagMaking.totals.productionMeters/1e6).toFixed(3))},
+    {id:'bdt',label:'Total Tech DT',value:totDT,unit:'h',icon:'⏱️',color:C.gray,spark:getArr(d=>Object.values(d.bagMaking.machines).reduce((s,m)=>s+(+m.downtime?.totalTechnical||0),0))},
+    {id:'bee',label:'% EE',value:bag.totals.avgEE,unit:'%',icon:'⚡',color:C.gold,...tpct(bag.totals.avgEE,p?.bagMaking?.totals?.avgEE),tp:tpct(bag.totals.avgEE,p?.bagMaking?.totals?.avgEE).pct,spark:getArr(d=>d.bagMaking.totals.avgEE),target:'>'+TARGETS.ee+'%',progress:(+bag.totals.avgEE/TARGETS.ee)*100},
+    {id:'boee',label:'% OEE',value:bag.totals.avgOEE,unit:'%',icon:'⚙️',color:C.purple,...tpct(bag.totals.avgOEE,p?.bagMaking?.totals?.avgOEE),tp:tpct(bag.totals.avgOEE,p?.bagMaking?.totals?.avgOEE).pct,spark:getArr(d=>d.bagMaking.totals.avgOEE),target:'>'+TARGETS.oee+'%',progress:(+bag.totals.avgOEE/TARGETS.oee)*100},
+  ]);
+  machineCards('bag-mc',bag.machines,C.purple,'bag');
+  const mns=Object.keys(bag.machines);
+  renderBagProdChart(cats,mns);
+  renderBagWasteChart(cats,mns);
+  barChart('ch-bg-eff',[{name:'EE%',data:mns.map(n=>+bag.machines[n]?.efficiency?.ee||0)},{name:'OEE%',data:mns.map(n=>+bag.machines[n]?.efficiency?.oee||0)}],mns,false,false,'%');
+  barChart('ch-bg-dt',[{name:'Mechanical',data:mns.map(n=>+bag.machines[n]?.downtime?.mechanical||0)},{name:'Electrical',data:mns.map(n=>+bag.machines[n]?.downtime?.electrical||0)},{name:'Utilities',data:mns.map(n=>+bag.machines[n]?.downtime?.utilities||0)},{name:'PM',data:mns.map(n=>+bag.machines[n]?.downtime?.preventiveMaintenance||0)}],mns,false,true,'h',320);
+  lineChart('ch-bg-ot',[{name:'Weekday',data:getArr(d=>d.bagMaking.overtime?.weekday||0)},{name:'Holiday',data:getArr(d=>d.bagMaking.overtime?.holiday||0)},{name:'Gazetted',data:getArr(d=>d.bagMaking.overtime?.gazetted||0)}],cats,' h');
+}
+function renderBagProdChart(cats,mns){
+  cats=cats||last12().map(mLabel);mns=mns||Object.keys(curr().bagMaking?.machines||{});
+  if(bagUnit==='pcs'){lineChart('ch-bg-prod',mns.map(n=>({name:n,data:getArr(d=>d.bagMaking.machines[n]?.productionPCS?d.bagMaking.machines[n].productionPCS/1e6:0)})),cats,' M PCS');}
+  else{lineChart('ch-bg-prod',mns.map(n=>({name:n,data:getArr(d=>+(+d.bagMaking.machines[n]?.productionMeters/1e6).toFixed(3))})),cats,' M Mtr');}
+}
+function renderBagWasteChart(cats,mns){
+  cats=cats||last12().map(mLabel);mns=mns||Object.keys(curr().bagMaking?.machines||{});
+  if(bagWasteUnit==='kg'){lineChart('ch-bg-waste-trend',mns.map(n=>({name:n+' Waste',data:getArr(d=>+d.bagMaking.machines[n]?.waste?.overall||0)})),cats,' KG');}
+  else{lineChart('ch-bg-waste-trend',mns.map(n=>({name:n+' Waste%',data:getArr(d=>{const w=+d.bagMaking.machines[n]?.waste?.overall||0;const t=+d.bagMaking.machines[n]?.productionTons||1;return +(w/(t*1000)*100).toFixed(2);})})),cats,'%');}
+}
+function setBagUnit(u){bagUnit=u;['pcs','meters'].forEach(x=>{const b=document.getElementById('bg-btn-'+x);if(b)b.classList.toggle('active',x===u);});renderBagProdChart();}
+function setBagWasteUnit(u){bagWasteUnit=u;['kg','pct'].forEach(x=>{const b=document.getElementById('bg-wbtn-'+x);if(b)b.classList.toggle('active',x===u);});renderBagWasteChart();}
+
+/* ══ QUALITY ══ */
+function renderQuality(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.quality)return;
+  const q=c.quality;
+  kpiCards('kpi-qual',[
+    {id:'qn',label:'Total NCR',value:q.ncr.total,unit:'',icon:'⚠️',color:C.red,tp:tpct(q.ncr.total,p?.quality?.ncr?.total).pct,trendUp:tpct(q.ncr.total,p?.quality?.ncr?.total).up===null?null:!tpct(q.ncr.total,p?.quality?.ncr?.total).up,spark:getArr(d=>d.quality.ncr.total),target:'<'+TARGETS.totalNCR,progress:Math.max(0,100-(q.ncr.total/TARGETS.totalNCR)*100)},
+    {id:'qcc',label:'Customer Complaints',value:q.customerComplaints,unit:'',icon:'📋',color:C.orange,...tpct(q.customerComplaints,p?.quality?.customerComplaints),tp:tpct(q.customerComplaints,p?.quality?.customerComplaints).pct,spark:getArr(d=>d.quality.customerComplaints)},
+    {id:'qhm',label:'Hold Material',value:(+q.holdMaterial/1000).toFixed(1),unit:'MT',icon:'🔒',color:C.gray,spark:getArr(d=>d.quality.holdMaterial/1000)},
+    {id:'qkg',label:'Total NCR KGs',value:+(+q.ncr.printing.kgs + +q.ncr.lamination.kgs + +q.ncr.slitting.kgs + +q.ncr.bagMaking.kgs).toFixed(0),unit:'KG',icon:'⚖️',color:C.warning,spark:getArr(d=>+d.quality.ncr.printing.kgs + +d.quality.ncr.lamination.kgs + +d.quality.ncr.slitting.kgs + +d.quality.ncr.bagMaking.kgs)},
+  ]);
+  lineChart('ch-qual-trend',[{name:'Printing',data:getArr(d=>d.quality.ncr.printing.count)},{name:'Lamination',data:getArr(d=>d.quality.ncr.lamination.count)},{name:'Slitting',data:getArr(d=>d.quality.ncr.slitting.count)},{name:'Bag Making',data:getArr(d=>d.quality.ncr.bagMaking.count)}],cats);
+  donutChart('ch-qual-ncr',['Printing','Lamination','Slitting','Bag Making'],[q.ncr.printing.count,q.ncr.lamination.count,q.ncr.slitting.count,q.ncr.bagMaking.count],[C.blue,C.orange,C.green,C.purple],'NCR');
+  barChart('ch-qual-kgs',[{name:'KGs',data:['printing','lamination','slitting','bagMaking'].map(d=>+q.ncr[d].kgs||0)}],['Printing','Lamination','Slitting','Bag Making'],false,false,' KG');
+  lineChart('ch-qual-cc',[{name:'Complaints',data:getArr(d=>d.quality.customerComplaints)}],cats);
+}
+
+/* ══ WASTAGE ══ */
+function renderWastage(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.wastage)return;
+  const wa=c.wastage;
+  kpiCards('kpi-wast',[
+    {id:'wov',label:'Overall Wastage',value:wa.overall,unit:'%',icon:'♻️',color:C.red,...tpct(wa.overall,p?.wastage?.overall),tp:tpct(wa.overall,p?.wastage?.overall).pct,trendUp:tpct(wa.overall,p?.wastage?.overall).up===null?null:!tpct(wa.overall,p?.wastage?.overall).up,spark:getArr(d=>d.wastage.overall)},
+    {id:'wap',label:'Approval Wastage',value:wa.printedApproval,unit:'%',icon:'📋',color:C.orange,...tpct(wa.printedApproval,p?.wastage?.printedApproval),tp:tpct(wa.printedApproval,p?.wastage?.printedApproval).pct,trendUp:tpct(wa.printedApproval,p?.wastage?.printedApproval).up===null?null:!tpct(wa.printedApproval,p?.wastage?.printedApproval).up,spark:getArr(d=>d.wastage.printedApproval)},
+    {id:'wet',label:'Extra Trim',value:wa.extraTrim,unit:'%',icon:'✂️',color:C.warning,...tpct(wa.extraTrim,p?.wastage?.extraTrim),tp:tpct(wa.extraTrim,p?.wastage?.extraTrim).pct,trendUp:tpct(wa.extraTrim,p?.wastage?.extraTrim).up===null?null:!tpct(wa.extraTrim,p?.wastage?.extraTrim).up,spark:getArr(d=>d.wastage.extraTrim)},
+    {id:'wtech',label:'Technical Wastage',value:wa.technical,unit:'%',icon:'🔧',color:C.gray,...tpct(wa.technical,p?.wastage?.technical),tp:tpct(wa.technical,p?.wastage?.technical).pct,trendUp:tpct(wa.technical,p?.wastage?.technical).up===null?null:!tpct(wa.technical,p?.wastage?.technical).up,spark:getArr(d=>d.wastage.technical)},
+    {id:'wnet',label:'Net Wastage',value:wa.net,unit:'%',icon:'📊',color:C.danger,...tpct(wa.net,p?.wastage?.net),tp:tpct(wa.net,p?.wastage?.net).pct,trendUp:tpct(wa.net,p?.wastage?.net).up===null?null:!tpct(wa.net,p?.wastage?.net).up,spark:getArr(d=>d.wastage.net),target:'<'+TARGETS.netWaste+'%',progress:Math.max(0,100-(+wa.net/TARGETS.netWaste)*100)},
+  ]);
+  lineChart('ch-wast-trend',[{name:'Overall',data:getArr(d=>d.wastage.overall)},{name:'Approval',data:getArr(d=>d.wastage.printedApproval)},{name:'Extra Trim',data:getArr(d=>d.wastage.extraTrim)},{name:'Technical',data:getArr(d=>d.wastage.technical)},{name:'Net',data:getArr(d=>d.wastage.net)}],cats,'%');
+  donutChart('ch-wast-donut',['Approval','Extra Trim','Technical','Net'],[+wa.printedApproval,+wa.extraTrim,+wa.technical,+wa.net],[C.orange,C.warning,C.gray,C.red],'%');
+  barChart('ch-wast-dept',[
+    {name:'Process Waste (KG)',data:['printing','lamination','slitting','bagMaking'].map(dep=>Object.values(c[dep]?.machines||{}).reduce((s,m)=>s+(+m.waste?.process||0),0))},
+    {name:'Technical Waste (KG)',data:['printing','lamination','slitting','bagMaking'].map(dep=>Object.values(c[dep]?.machines||{}).reduce((s,m)=>s+(+m.waste?.technical||0),0))},
+  ],['Printing','Lamination','Slitting','Bag Making'],false,true,' KG');
+}
+
+/* ══ DOWNTIME ══ */
+function renderDowntime(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.downtime)return;
+  const dt=c.downtime;
+  const depts=['printing','lamination','slitting','bagMaking'];
+  const totMech=depts.reduce((s,d)=>s+(+dt[d].mechanical||0),0);
+  const totElec=depts.reduce((s,d)=>s+(+dt[d].electrical||0),0);
+  const totUtil=depts.reduce((s,d)=>s+(+dt[d].utilities||0),0);
+  const totPM=depts.reduce((s,d)=>s+(+dt[d].pm||0),0);
+  const totDT=totMech+totElec+totUtil+totPM;
+  kpiCards('kpi-dt',[
+    {id:'dtot',label:'Total Downtime',value:totDT.toFixed(1),unit:'hrs',icon:'⏱️',color:C.red,spark:getArr(d=>depts.reduce((s,dep)=>{const x=d.downtime[dep];return s+(+x.mechanical||0)+(+x.electrical||0)+(+x.utilities||0)+(+x.pm||0);},0))},
+    {id:'dtm',label:'Mechanical DT',value:totMech.toFixed(1),unit:'hrs',icon:'🔧',color:C.gray,spark:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].mechanical||0),0))},
+    {id:'dte',label:'Electrical DT',value:totElec.toFixed(1),unit:'hrs',icon:'⚡',color:C.warning,spark:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].electrical||0),0))},
+    {id:'dtpm',label:'Preventive Maint',value:totPM.toFixed(1),unit:'hrs',icon:'🛠️',color:C.blue,spark:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].pm||0),0))},
+  ]);
+  lineChart('ch-dt-trend',[
+    {name:'Mechanical',data:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].mechanical||0),0))},
+    {name:'Electrical',data:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].electrical||0),0))},
+    {name:'Utilities',data:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].utilities||0),0))},
+    {name:'P.Maint.',data:getArr(d=>depts.reduce((s,dep)=>s+(+d.downtime[dep].pm||0),0))},
+  ],cats,' h');
+  donutChart('ch-dt-donut',['Mechanical','Electrical','Utilities','PM'],[totMech,totElec,totUtil,totPM],[C.gray,C.warning,C.teal,C.blue],'Total h');
+  barChart('ch-dt-stacked2',[
+    {name:'Mechanical',data:depts.map(dep=>+dt[dep].mechanical)},
+    {name:'Electrical',data:depts.map(dep=>+dt[dep].electrical)},
+    {name:'Utilities',data:depts.map(dep=>+dt[dep].utilities)},
+    {name:'P.Maint.',data:depts.map(dep=>+dt[dep].pm)},
+  ],['Printing','Lamination','Slitting','Bag Making'],false,true,'h');
+}
+
+/* ══ OVERTIME ══ */
+function renderOvertime(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.overtime)return;
+  const ot=c.overtime;
+  /* KPIs: Total OT + each dept (Ink, Printing, Lamination, Slitting, Bag Making, Packing) */
+  kpiCards('kpi-ot',[
+    {id:'ot-tot',label:'Total OT',value:ot.overall,unit:'hrs',icon:'⏰',color:C.gold,...tpct(ot.overall,p?.overtime?.overall),tp:tpct(ot.overall,p?.overtime?.overall).pct,spark:getArr(d=>d.overtime.overall)},
+    {id:'ot-ink',label:'Ink OT',value:ot.ink,unit:'hrs',icon:'🖌️',color:C.blue,spark:getArr(d=>d.overtime.ink),...tpct(ot.ink,p?.overtime?.ink),tp:tpct(ot.ink,p?.overtime?.ink).pct},
+    {id:'ot-pr',label:'Printing OT',value:ot.printing,unit:'hrs',icon:'🖨️',color:C.blue,spark:getArr(d=>d.overtime.printing),...tpct(ot.printing,p?.overtime?.printing),tp:tpct(ot.printing,p?.overtime?.printing).pct},
+    {id:'ot-lam',label:'Lamination OT',value:ot.lamination,unit:'hrs',icon:'🔄',color:C.orange,spark:getArr(d=>d.overtime.lamination),...tpct(ot.lamination,p?.overtime?.lamination),tp:tpct(ot.lamination,p?.overtime?.lamination).pct},
+    {id:'ot-slit',label:'Slitting OT',value:ot.slitting,unit:'hrs',icon:'✂️',color:C.green,spark:getArr(d=>d.overtime.slitting),...tpct(ot.slitting,p?.overtime?.slitting),tp:tpct(ot.slitting,p?.overtime?.slitting).pct},
+    {id:'ot-bag',label:'Bag Making OT',value:ot.bagMaking,unit:'hrs',icon:'👜',color:C.purple,spark:getArr(d=>d.overtime.bagMaking),...tpct(ot.bagMaking,p?.overtime?.bagMaking),tp:tpct(ot.bagMaking,p?.overtime?.bagMaking).pct},
+    {id:'ot-pak',label:'Packing OT',value:ot.packing,unit:'hrs',icon:'📦',color:C.teal,spark:getArr(d=>d.overtime.packing),...tpct(ot.packing,p?.overtime?.packing),tp:tpct(ot.packing,p?.overtime?.packing).pct},
+  ]);
+  /* All dept OT trend */
+  lineChart('ch-ot-trend',[
+    {name:'Ink',data:getArr(d=>d.overtime.ink)},
+    {name:'Printing',data:getArr(d=>d.overtime.printing)},
+    {name:'Lamination',data:getArr(d=>d.overtime.lamination)},
+    {name:'Slitting',data:getArr(d=>d.overtime.slitting)},
+    {name:'Bag Making',data:getArr(d=>d.overtime.bagMaking)},
+    {name:'Packing',data:getArr(d=>d.overtime.packing)},
+  ],cats,' h');
+  /* Weekday OT all depts */
+  const deptKeys=['ink','printing','lamination','slitting','bagMaking','packing'];
+  const deptLabels=['Ink','Printing','Lamination','Slitting','Bag Making','Packing'];
+  const getOT=(key,type)=>getArr(d=>{
+    const src={ink:d.ink?.overtime,printing:d.printing?.overtime,lamination:d.lamination?.overtime,slitting:d.slitting?.overtime,bagMaking:d.bagMaking?.overtime,packing:null}[key];
+    if(!src&&key==='packing')return d.overtime?.packing||0;
+    return src?.[type]||0;
+  });
+  barChart('ch-ot-wd',[{name:'Weekday OT (h)',data:deptKeys.map(k=>{const src={ink:c.ink?.overtime,printing:c.printing?.overtime,lamination:c.lamination?.overtime,slitting:c.slitting?.overtime,bagMaking:c.bagMaking?.overtime}[k];return src?.weekday||c.overtime[k]||0;})}],deptLabels,false,false,' h');
+  barChart('ch-ot-hol',[{name:'Holiday OT (h)',data:deptKeys.map(k=>{const src={ink:c.ink?.overtime,printing:c.printing?.overtime,lamination:c.lamination?.overtime,slitting:c.slitting?.overtime,bagMaking:c.bagMaking?.overtime}[k];return src?.holiday||0;})}],deptLabels,false,false,' h');
+  barChart('ch-ot-gaz',[{name:'Gazetted OT (h)',data:deptKeys.map(k=>{const src={ink:c.ink?.overtime,printing:c.printing?.overtime,lamination:c.lamination?.overtime,slitting:c.slitting?.overtime,bagMaking:c.bagMaking?.overtime}[k];return src?.gazetted||0;})}],deptLabels,false,false,' h');
+  /* Type comparison stacked */
+  barChart('ch-ot-type',[
+    {name:'Weekday',data:deptKeys.map(k=>{const src={ink:c.ink?.overtime,printing:c.printing?.overtime,lamination:c.lamination?.overtime,slitting:c.slitting?.overtime,bagMaking:c.bagMaking?.overtime}[k];return src?.weekday||0;})},
+    {name:'Holiday',data:deptKeys.map(k=>{const src={ink:c.ink?.overtime,printing:c.printing?.overtime,lamination:c.lamination?.overtime,slitting:c.slitting?.overtime,bagMaking:c.bagMaking?.overtime}[k];return src?.holiday||0;})},
+    {name:'Gazetted',data:deptKeys.map(k=>{const src={ink:c.ink?.overtime,printing:c.printing?.overtime,lamination:c.lamination?.overtime,slitting:c.slitting?.overtime,bagMaking:c.bagMaking?.overtime}[k];return src?.gazetted||0;})},
+  ],deptLabels,false,true,' h');
+}
+
+/* ══ DISPATCH ══ */
+function renderDispatch(){
+  const c=curr(),p=prev(),cats=last12().map(mLabel);if(!c.dispatch)return;
+  const dis=c.dispatch;
+  kpiCards('kpi-disp-page',[
+    {id:'dup',label:'UP Dispatch',value:dis.universalPackaging,unit:'T',icon:'🚚',color:C.teal,...tpct(dis.universalPackaging,p?.dispatch?.universalPackaging),tp:tpct(dis.universalPackaging,p?.dispatch?.universalPackaging).pct,spark:getArr(d=>d.dispatch.universalPackaging),target:TARGETS.upDispatch+' T',progress:(+dis.universalPackaging/TARGETS.upDispatch)*100},
+    {id:'duf',label:'UF Dispatch',value:dis.universalFilms,unit:'T',icon:'🎞️',color:C.lightblue,...tpct(dis.universalFilms,p?.dispatch?.universalFilms),tp:tpct(dis.universalFilms,p?.dispatch?.universalFilms).pct,spark:getArr(d=>d.dispatch.universalFilms),target:TARGETS.ufDispatch+' T',progress:(+dis.universalFilms/TARGETS.ufDispatch)*100},
+    {id:'dex',label:'Export',value:dis.export,unit:'T',icon:'🌍',color:C.green,...tpct(dis.export,p?.dispatch?.export),tp:tpct(dis.export,p?.dispatch?.export).pct,spark:getArr(d=>d.dispatch.export),target:TARGETS.expDispatch+' T',progress:(+dis.export/TARGETS.expDispatch)*100},
+    {id:'dtot',label:'Total Dispatch',value:dis.total,unit:'T',icon:'📊',color:C.blue,...tpct(dis.total,p?.dispatch?.total),tp:tpct(dis.total,p?.dispatch?.total).pct,spark:getArr(d=>d.dispatch.total)},
+  ]);
+  lineChart('ch-disp-trend',[{name:'UP',data:getArr(d=>d.dispatch.universalPackaging)},{name:'UF',data:getArr(d=>d.dispatch.universalFilms)},{name:'Export',data:getArr(d=>d.dispatch.export)}],cats,'T');
+  donutChart('ch-disp-donut',['UP Dispatch','UF Dispatch','Export'],[dis.universalPackaging,dis.universalFilms,dis.export],[C.teal,C.lightblue,C.green],'Total T');
+}
+
+/* ══ TABLE ══ */
+function renderTable(){
+  const tbody=document.getElementById('records-tbody');if(!tbody)return;
+  const keys=[...new Set(Object.keys(RAW))].sort().reverse();
+  tbody.innerHTML=keys.map(k=>{
+    const e=RAW[k];
+    const depts=['printing','lamination','slitting','bagMaking'];
+    const avgOEE=+(depts.reduce((s,dep)=>s+(+e[dep]?.totals?.avgOEE||0),0)/4).toFixed(1);
+    const avgEE=+(depts.reduce((s,dep)=>s+(+e[dep]?.totals?.avgEE||0),0)/4).toFixed(1);
+    const nw=+e.wastage?.net||0;
+    return `<tr>
+      <td><b>${e.month} ${e.year}</b></td>
+      <td>${e.printing.totals.productionTons} T</td>
+      <td>${e.lamination.totals.productionTons} T</td>
+      <td>${e.slitting.totals.productionTons} T</td>
+      <td>${(+e.bagMaking.totals.productionPCS/1e6).toFixed(2)} M</td>
+      <td><span class="badge ${nw<5?'b-ok':nw<7?'b-warn':'b-bad'}">${nw}%</span></td>
+      <td>${e.dispatch.total} T</td>
+      <td><span class="badge ${avgEE>=90?'b-ok':avgEE>=80?'b-warn':'b-bad'}">${avgEE}%</span></td>
+      <td><span class="badge ${avgOEE>=85?'b-ok':avgOEE>=70?'b-warn':'b-bad'}">${avgOEE}%</span></td>
+      <td>${e.quality.ncr.total}</td>
+      <td><div class="actions"><button class="btn btn-secondary btn-sm" onclick="editEntry('${k}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteEntry('${k}')">🗑️</button></div></td>
+    </tr>`;
+  }).join('');
+}
+function filterTable(q){document.querySelectorAll('#records-tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':' none';});}
+
+/* ══ SETTINGS ══ */
+function initTargetsForm(){
+  const rows=[
+    ['printTons','Printing Tons Target','Tons'],['lamTons','Lamination Tons Target','Tons'],['slitTons','Slitting Tons Target','Tons'],['bagPCS','Bag Making PCS Target','PCS'],
+    ['netWaste','Net Wastage Target','%'],['upDispatch','UP Dispatch Target','T'],['ufDispatch','UF Dispatch Target','T'],['expDispatch','Export Dispatch Target','T'],
+    ['oee','OEE% Target','%'],['ee','EE% Target','%'],['totalNCR','Total NCR Target','Count'],['totalDT','Total Downtime Target','hrs'],
+  ];
+  const el=document.getElementById('targets-body');if(!el)return;
+  el.innerHTML=rows.map(([key,name,unit])=>`<div class="target-row"><div><div class="target-name">${name}</div></div><input class="form-control" type="number" id="t-${key}" value="${TARGETS[key]}" step="any" min="0"><div class="target-unit">${unit}</div></div>`).join('');
+}
+function saveTargets(){
+  ['printTons','lamTons','slitTons','bagPCS','netWaste','upDispatch','ufDispatch','expDispatch','oee','ee','totalNCR','totalDT'].forEach(k=>{const el=document.getElementById('t-'+k);if(el)TARGETS[k]=+el.value||TARGETS[k];});
+  saveData();refresh();showToast('🎯 Targets saved');
+}
+function toggleTheme(){
+  const isLight=document.documentElement.dataset.theme==='light';
+  document.documentElement.dataset.theme=isLight?'dark':'light';
+  localStorage.setItem('up_theme',isLight?'dark':'light');
+  const ap=document.querySelector('.nav-item.active')?.dataset?.page||'dashboard';
+  setTimeout(()=>renderPage(ap),100);
+}
+
+/* ══ MODALS & FORMS ══ */
+function openModal(id){document.getElementById(id)?.classList.add('active');}
+function closeModal(id){document.getElementById(id)?.classList.remove('active');}
+function openDeptSelector(){openModal('modal-dept');}
+function openPasswordModal(cb){pendingAction=cb;document.getElementById('pw-inp').value='';document.getElementById('pw-err').style.display='none';openModal('modal-pw');setTimeout(()=>document.getElementById('pw-inp').focus(),200);}
+function verifyPw(){
+  const inp=document.getElementById('pw-inp').value;
+  if(inp===ADMIN_PW){closeModal('modal-pw');if(pendingAction){pendingAction();pendingAction=null;}}
+  else{document.getElementById('pw-err').style.display='block';document.querySelector('#modal-pw .modal-box').classList.add('shake');setTimeout(()=>document.querySelector('#modal-pw .modal-box').classList.remove('shake'),400);}
+}
+function togglePw(){const i=document.getElementById('pw-inp');i.type=i.type==='password'?'text':'password';}
+
+function openForm(dept){
+  closeModal('modal-dept');curDept=dept;
+  const titles={ink:'🖌️ Ink Dept',printing:'🖨️ Printing',lamination:'🔄 Lamination',slitting:'✂️ Slitting',bagmaking:'👜 Bag Making',quality:'✅ Quality',dispatch:'🚚 Dispatch'};
+  document.getElementById('form-title').textContent=titles[dept]||dept;
+  document.getElementById('form-body').innerHTML=buildForm(dept);
+  openModal('modal-form');
+}
+function fld(id,label,val=''){return `<div class="form-group"><label class="form-label">${label}</label><input class="form-control" type="number" id="f-${id}" value="${val||''}" step="any" min="0"></div>`;}
+function fsec(title,content,cols=2){return `<div class="fsec"><div class="fsec-title">${title}</div><div class="fg${cols===3?' fg3':cols===4?' fg4':''}">${content}</div></div>`;}
+
+function buildForm(dept){
+  const mk=selKey,c=RAW[mk]||{};
+  const mHdr=`<div class="form-group ff" style="margin-bottom:12px"><label class="form-label">Month (YYYY-MM)</label><input class="form-control" type="month" id="f-month" value="${mk}"></div>`;
+  if(dept==='dispatch'){const dis=c.dispatch||{};return mHdr+fsec('Dispatch Quantities (Tons)',fld('dispUP','UP Dispatch',dis.universalPackaging)+fld('dispUF','UF Dispatch',dis.universalFilms)+fld('dispExp','Export Dispatch',dis.export));}
+  if(dept==='quality'){const q=c.quality||{ncr:{printing:{},lamination:{},slitting:{},bagMaking:{}}};return mHdr+fsec('NCR Count',fld('ncrP','Printing NCR',q.ncr.printing.count)+fld('ncrL','Lamination NCR',q.ncr.lamination.count)+fld('ncrS','Slitting NCR',q.ncr.slitting.count)+fld('ncrB','Bag Making NCR',q.ncr.bagMaking.count))+fsec('NCR KGs',fld('ncrPkg','Printing KG',q.ncr.printing.kgs)+fld('ncrLkg','Lamination KG',q.ncr.lamination.kgs)+fld('ncrSkg','Slitting KG',q.ncr.slitting.kgs)+fld('ncrBkg','Bag Making KG',q.ncr.bagMaking.kgs))+fsec('Other',fld('complaints','Customer Complaints',q.customerComplaints)+fld('holdMat','Hold Material (KG)',q.holdMaterial));}
+  if(dept==='ink'){const ink=c.ink||{suppliers:{},overtime:{}};return mHdr+fsec('Consumption',fld('ink','% Ink',ink.inkConsumptionPercent)+fld('solvent','% Solvent',ink.solventConsumptionPercent))+fsec('Stock (KG)',fld('freshStock','Fresh Ink Stock',ink.freshInkStock)+fld('pressReturn','Press Return Stock',ink.pressReturnStock)+fld('wasteInk','Waste Ink',ink.wasteInk)+fld('totalRec','Total Receiving',ink.totalReceiving))+fsec('Suppliers (KG)',fld('hti','HTI',ink.suppliers.hti)+fld('dic','DIC Pakistan',ink.suppliers.dicPakistan)+fld('sieg','Siegwerk',ink.suppliers.siegwerk)+fld('oth','Others',ink.suppliers.others))+fsec('Overtime (hrs)',fld('otWD','Weekday',ink.overtime.weekday)+fld('otHol','Holiday',ink.overtime.holiday)+fld('otGaz','Gazetted',ink.overtime.gazetted),3);}
+  if(dept==='printing'){const pr=c.printing||{machines:{}};return mHdr+['Roto Gravure 01','Roto Gravure 02'].map(mn=>{const m=pr.machines[mn]||{downtime:{},efficiency:{},waste:{}};const id=mn.replace(/\s/g,'').toLowerCase();return `<div class="fsec"><div class="fsec-title">${mn}</div><div class="fg fg3">${fld(id+'_tons','Prod Tons',m.productionTons)}${fld(id+'_mtr','Prod Meters',m.productionMeters)}${fld(id+'_jobs','Job Settings',m.jobSettings)}${fld(id+'_ncr','NCR KG',m.ncrKgs)}${fld(id+'_mech','Mech DT h',m.downtime.mechanical)}${fld(id+'_elec','Elec DT h',m.downtime.electrical)}${fld(id+'_util','Util DT h',m.downtime.utilities)}${fld(id+'_pm','PM DT h',m.downtime.preventiveMaintenance)}${fld(id+'_ee','EE%',m.efficiency.ee)}${fld(id+'_oee','OEE%',m.efficiency.oee)}${fld(id+'_avail','Avail%',m.efficiency.availability)}${fld(id+'_perf','Perf%',m.efficiency.performance)}${fld(id+'_qual','Quality%',m.efficiency.quality)}${fld(id+'_wpro','Process Waste KG',m.waste.process)}${fld(id+'_wtech','Technical Waste KG',m.waste.technical)}${fld(id+'_wapr','Approval Waste KG',m.waste.approval)}</div></div>`;}).join('')+fsec('Overtime (hrs)',fld('otWD','Weekday',pr.overtime?.weekday)+fld('otHol','Holiday',pr.overtime?.holiday)+fld('otGaz','Gazetted',pr.overtime?.gazetted),3);}
+  if(dept==='lamination'){const lam=c.lamination||{machines:{}};return mHdr+['Super Simplex 01','Super Simplex 02','Comexi','Super Combi'].map(mn=>{const m=lam.machines[mn]||{downtime:{},efficiency:{},waste:{}};const id=mn.replace(/\s/g,'').toLowerCase();return `<div class="fsec"><div class="fsec-title">${mn}</div><div class="fg fg3">${fld(id+'_tons','Prod Tons',m.productionTons)}${fld(id+'_mtr','Prod Meters',m.productionMeters)}${fld(id+'_ncr','NCR KG',m.ncrKgs)}${fld(id+'_mech','Mech DT h',m.downtime.mechanical)}${fld(id+'_elec','Elec DT h',m.downtime.electrical)}${fld(id+'_util','Util DT h',m.downtime.utilities)}${fld(id+'_pm','PM DT h',m.downtime.preventiveMaintenance)}${fld(id+'_ee','EE%',m.efficiency.ee)}${fld(id+'_oee','OEE%',m.efficiency.oee)}${fld(id+'_wpro','Process Waste KG',m.waste.process)}${fld(id+'_wtech','Technical Waste KG',m.waste.technical)}</div></div>`;}).join('')+fsec('Dept Stock',fld('adhesive','Adhesive Stock KG',lam.adhesiveStock)+fld('wip','Laminated WIP KG',lam.laminatedWIPStock))+fsec('Overtime',fld('otWD','Weekday',lam.overtime?.weekday)+fld('otHol','Holiday',lam.overtime?.holiday)+fld('otGaz','Gazetted',lam.overtime?.gazetted),3);}
+  if(dept==='slitting'){const slit=c.slitting||{machines:{}};return mHdr+['Comexi-01 (SM01)','Comexi-02 (SM02)','Web Control (SM03)','Yo Den (SM04)'].map(mn=>{const m=slit.machines[mn]||{downtime:{},efficiency:{},waste:{}};const id=mn.replace(/[\s\-\(\)]/g,'').toLowerCase();return `<div class="fsec"><div class="fsec-title">${mn}</div><div class="fg fg3">${fld(id+'_tons','Prod Tons',m.productionTons)}${fld(id+'_mtr','Prod Meters',m.productionMeters)}${fld(id+'_ncr','NCR KG',m.ncrKgs)}${fld(id+'_mech','Mech DT h',m.downtime.mechanical)}${fld(id+'_elec','Elec DT h',m.downtime.electrical)}${fld(id+'_util','Util DT h',m.downtime.utilities)}${fld(id+'_pm','PM DT h',m.downtime.preventiveMaintenance)}${fld(id+'_ee','EE%',m.efficiency.ee)}${fld(id+'_oee','OEE%',m.efficiency.oee)}${fld(id+'_wpro','Process Waste KG',m.waste.process)}${fld(id+'_wtech','Technical Waste KG',m.waste.technical)}${fld(id+'_wetrim','Extra Trim KG',m.waste.extraTrim)}</div></div>`;}).join('')+fsec('Dept Stock',fld('wip','Laminated WIP KG',slit.laminatedWIPStock))+fsec('Overtime',fld('otWD','Weekday',slit.overtime?.weekday)+fld('otHol','Holiday',slit.overtime?.holiday)+fld('otGaz','Gazetted',slit.overtime?.gazetted),3);}
+  if(dept==='bagmaking'){const bag=c.bagMaking||{machines:{}};return mHdr+['Box Pouch','Center Seal','Weld Seal','New Stand-Up Pouch','Old Stand-Up Pouch'].map(mn=>{const m=bag.machines[mn]||{downtime:{},efficiency:{},waste:{}};const id=mn.replace(/[\s\-]/g,'').toLowerCase();return `<div class="fsec"><div class="fsec-title">${mn}</div><div class="fg fg3">${fld(id+'_pcs','Prod PCS',m.productionPCS)}${fld(id+'_mtr','Prod Meters',m.productionMeters)}${fld(id+'_mech','Mech DT h',m.downtime.mechanical)}${fld(id+'_elec','Elec DT h',m.downtime.electrical)}${fld(id+'_util','Util DT h',m.downtime.utilities)}${fld(id+'_pm','PM DT h',m.downtime.preventiveMaintenance)}${fld(id+'_ee','EE%',m.efficiency.ee)}${fld(id+'_oee','OEE%',m.efficiency.oee)}${fld(id+'_wpro','Process Waste KG',m.waste.process)}${fld(id+'_wtech','Technical Waste KG',m.waste.technical)}</div></div>`;}).join('')+fsec('Overtime',fld('otWD','Weekday',bag.overtime?.weekday)+fld('otHol','Holiday',bag.overtime?.holiday)+fld('otGaz','Gazetted',bag.overtime?.gazetted),3);}
+  return '<p style="color:var(--text-muted)">Form not available.</p>';
+}
+
+function submitForm(){
+  const monthInput=document.getElementById('f-month');
+  const mk=monthInput?monthInput.value:selKey;
+  if(!mk){showToast('⚠️ Select a month',false);return;}
+  if(!RAW[mk]){const[y,m]=mk.split('-');RAW[mk]={month:MN[parseInt(m)-1],year:+y,ink:{suppliers:{},overtime:{}},printing:{machines:{},totals:{productionMeters:0},overtime:{}},lamination:{machines:{},totals:{productionMeters:0},overtime:{}},slitting:{machines:{},totals:{productionMeters:0},overtime:{}},bagMaking:{machines:{},totals:{productionPCS:0,productionTons:0,productionMeters:0},overtime:{}},quality:{ncr:{printing:{count:0,kgs:0},lamination:{count:0,kgs:0},slitting:{count:0,kgs:0},bagMaking:{count:0,kgs:0},total:0},customerComplaints:0,holdMaterial:0},dispatch:{universalPackaging:0,universalFilms:0,export:0,total:0},wastage:{overall:0,printedApproval:0,extraTrim:0,technical:0,net:0},downtime:{printing:{mechanical:0,electrical:0,utilities:0,pm:0},lamination:{mechanical:0,electrical:0,utilities:0,pm:0},slitting:{mechanical:0,electrical:0,utilities:0,pm:0},bagMaking:{mechanical:0,electrical:0,utilities:0,pm:0}},overtime:{ink:0,printing:0,lamination:0,slitting:0,bagMaking:0,packing:0,overall:0}};}
+  const g=id=>{const el=document.getElementById('f-'+id);return el?+el.value||0:0;};
+  if(curDept==='dispatch'){RAW[mk].dispatch={universalPackaging:g('dispUP'),universalFilms:g('dispUF'),export:g('dispExp'),total:+(g('dispUP')+g('dispUF')+g('dispExp')).toFixed(1)};}
+  if(curDept==='quality'){RAW[mk].quality={ncr:{printing:{count:g('ncrP'),kgs:g('ncrPkg')},lamination:{count:g('ncrL'),kgs:g('ncrLkg')},slitting:{count:g('ncrS'),kgs:g('ncrSkg')},bagMaking:{count:g('ncrB'),kgs:g('ncrBkg')},total:g('ncrP')+g('ncrL')+g('ncrS')+g('ncrB')},customerComplaints:g('complaints'),holdMaterial:g('holdMat')};}
+  if(curDept==='ink'){RAW[mk].ink={inkConsumptionPercent:g('ink'),solventConsumptionPercent:g('solvent'),freshInkStock:g('freshStock'),pressReturnStock:g('pressReturn'),wasteInk:g('wasteInk'),totalReceiving:g('totalRec'),suppliers:{hti:g('hti'),dicPakistan:g('dic'),siegwerk:g('sieg'),others:g('oth')},overtime:{weekday:g('otWD'),holiday:g('otHol'),gazetted:g('otGaz')}};}
+  if(curDept==='printing'){
+    const ms=['Roto Gravure 01','Roto Gravure 02'];
+    if(!RAW[mk].printing.machines)RAW[mk].printing.machines={};
+    ms.forEach(mn=>{const id=mn.replace(/\s/g,'').toLowerCase();RAW[mk].printing.machines[mn]={productionTons:g(id+'_tons'),productionMeters:g(id+'_mtr'),jobSettings:g(id+'_jobs'),ncrKgs:g(id+'_ncr'),downtime:{mechanical:g(id+'_mech'),electrical:g(id+'_elec'),utilities:g(id+'_util'),preventiveMaintenance:g(id+'_pm'),totalTechnical:g(id+'_mech')+g(id+'_elec')+g(id+'_util')+g(id+'_pm')},efficiency:{ee:g(id+'_ee'),oee:g(id+'_oee'),availability:g(id+'_avail'),performance:g(id+'_perf'),quality:g(id+'_qual')},waste:{process:g(id+'_wpro'),technical:g(id+'_wtech'),approval:g(id+'_wapr')}};});
+    const m1=RAW[mk].printing.machines['Roto Gravure 01'],m2=RAW[mk].printing.machines['Roto Gravure 02'];
+    RAW[mk].printing.totals={productionTons:+(+m1.productionTons + +m2.productionTons).toFixed(1),productionMeters:+m1.productionMeters + +m2.productionMeters,avgOEE:+(((+m1.efficiency.oee + +m2.efficiency.oee)/2)).toFixed(1),avgEE:+(((+m1.efficiency.ee + +m2.efficiency.ee)/2)).toFixed(1)};
+    RAW[mk].printing.overtime={weekday:g('otWD'),holiday:g('otHol'),gazetted:g('otGaz')};
+  }
+  if(curDept==='lamination'){
+    const lmns=['Super Simplex 01','Super Simplex 02','Comexi','Super Combi'];
+    if(!RAW[mk].lamination.machines)RAW[mk].lamination.machines={};
+    lmns.forEach(mn=>{const id=mn.replace(/\s/g,'').toLowerCase();RAW[mk].lamination.machines[mn]={productionTons:g(id+'_tons'),productionMeters:g(id+'_mtr'),ncrKgs:g(id+'_ncr'),downtime:{mechanical:g(id+'_mech'),electrical:g(id+'_elec'),utilities:g(id+'_util'),preventiveMaintenance:g(id+'_pm'),totalTechnical:g(id+'_mech')+g(id+'_elec')+g(id+'_util')+g(id+'_pm')},efficiency:{ee:g(id+'_ee'),oee:g(id+'_oee'),availability:0,performance:0,quality:0},waste:{process:g(id+'_wpro'),technical:g(id+'_wtech'),overall:g(id+'_wpro')+g(id+'_wtech')}};});
+    const lms=Object.values(RAW[mk].lamination.machines);
+    RAW[mk].lamination.totals={productionTons:+lms.reduce((s,m)=>s+(+m.productionTons||0),0).toFixed(1),productionMeters:lms.reduce((s,m)=>s+(+m.productionMeters||0),0),avgOEE:+(lms.reduce((s,m)=>s+(+m.efficiency.oee||0),0)/lms.length).toFixed(1),avgEE:+(lms.reduce((s,m)=>s+(+m.efficiency.ee||0),0)/lms.length).toFixed(1)};
+    RAW[mk].lamination.adhesiveStock=g('adhesive');RAW[mk].lamination.laminatedWIPStock=g('wip');
+    RAW[mk].lamination.overtime={weekday:g('otWD'),holiday:g('otHol'),gazetted:g('otGaz')};
+  }
+  if(curDept==='slitting'){
+    const smns=['Comexi-01 (SM01)','Comexi-02 (SM02)','Web Control (SM03)','Yo Den (SM04)'];
+    if(!RAW[mk].slitting.machines)RAW[mk].slitting.machines={};
+    smns.forEach(mn=>{const id=mn.replace(/[\s\-\(\)]/g,'').toLowerCase();RAW[mk].slitting.machines[mn]={productionTons:g(id+'_tons'),productionMeters:g(id+'_mtr'),ncrKgs:g(id+'_ncr'),downtime:{mechanical:g(id+'_mech'),electrical:g(id+'_elec'),utilities:g(id+'_util'),preventiveMaintenance:g(id+'_pm'),totalTechnical:g(id+'_mech')+g(id+'_elec')+g(id+'_util')+g(id+'_pm')},efficiency:{ee:g(id+'_ee'),oee:g(id+'_oee'),availability:0,performance:0,quality:0},waste:{process:g(id+'_wpro'),technical:g(id+'_wtech'),extraTrim:g(id+'_wetrim'),overall:g(id+'_wpro')+g(id+'_wtech')+g(id+'_wetrim')}};});
+    const sms=Object.values(RAW[mk].slitting.machines);
+    RAW[mk].slitting.totals={productionTons:+sms.reduce((s,m)=>s+(+m.productionTons||0),0).toFixed(1),productionMeters:sms.reduce((s,m)=>s+(+m.productionMeters||0),0),avgOEE:+(sms.reduce((s,m)=>s+(+m.efficiency.oee||0),0)/sms.length).toFixed(1),avgEE:+(sms.reduce((s,m)=>s+(+m.efficiency.ee||0),0)/sms.length).toFixed(1)};
+    RAW[mk].slitting.laminatedWIPStock=g('wip');
+    RAW[mk].slitting.overtime={weekday:g('otWD'),holiday:g('otHol'),gazetted:g('otGaz')};
+  }
+  if(curDept==='bagmaking'){
+    const bmns=['Box Pouch','Center Seal','Weld Seal','New Stand-Up Pouch','Old Stand-Up Pouch'];
+    if(!RAW[mk].bagMaking.machines)RAW[mk].bagMaking.machines={};
+    bmns.forEach(mn=>{const id=mn.replace(/[\s\-]/g,'').toLowerCase();RAW[mk].bagMaking.machines[mn]={productionPCS:g(id+'_pcs'),productionTons:+(g(id+'_pcs')*.00006).toFixed(1),productionMeters:+(g(id+'_mtr')||0),ncrPCS:0,downtime:{mechanical:g(id+'_mech'),electrical:g(id+'_elec'),utilities:g(id+'_util'),preventiveMaintenance:g(id+'_pm'),totalTechnical:g(id+'_mech')+g(id+'_elec')+g(id+'_util')+g(id+'_pm')},efficiency:{ee:g(id+'_ee'),oee:g(id+'_oee'),availability:0,performance:0,quality:0},waste:{process:g(id+'_wpro'),technical:g(id+'_wtech'),overall:g(id+'_wpro')+g(id+'_wtech')}};});
+    const bms=Object.values(RAW[mk].bagMaking.machines);
+    RAW[mk].bagMaking.totals={productionPCS:bms.reduce((s,m)=>s+(+m.productionPCS||0),0),productionTons:+bms.reduce((s,m)=>s+(+m.productionTons||0),0).toFixed(1),productionMeters:bms.reduce((s,m)=>s+(+m.productionMeters||0),0),avgOEE:+(bms.reduce((s,m)=>s+(+m.efficiency.oee||0),0)/bms.length).toFixed(1),avgEE:+(bms.reduce((s,m)=>s+(+m.efficiency.ee||0),0)/bms.length).toFixed(1)};
+    RAW[mk].bagMaking.overtime={weekday:g('otWD'),holiday:g('otHol'),gazetted:g('otGaz')};
+  }
+  /* Recalculate OT overall */
+  RAW[mk].overtime.overall=+(+(RAW[mk].ink?.overtime?.weekday||0) + +(RAW[mk].ink?.overtime?.holiday||0) + +(RAW[mk].ink?.overtime?.gazetted||0) + +(RAW[mk].printing?.overtime?.weekday||0) + +(RAW[mk].printing?.overtime?.holiday||0) + +(RAW[mk].printing?.overtime?.gazetted||0) + +(RAW[mk].lamination?.overtime?.weekday||0) + +(RAW[mk].lamination?.overtime?.holiday||0) + +(RAW[mk].lamination?.overtime?.gazetted||0) + +(RAW[mk].slitting?.overtime?.weekday||0) + +(RAW[mk].slitting?.overtime?.holiday||0) + +(RAW[mk].slitting?.overtime?.gazetted||0) + +(RAW[mk].bagMaking?.overtime?.weekday||0) + +(RAW[mk].bagMaking?.overtime?.holiday||0) + +(RAW[mk].bagMaking?.overtime?.gazetted||0)).toFixed(1);
+  saveData();closeModal('modal-form');selKey=mk;initFilter();refresh();showToast('✅ Entry saved');
+}
+
+function editEntry(key){openPasswordModal(()=>{selKey=key;document.getElementById('month-filter').value=key;openDeptSelector();});}
+function deleteEntry(key){openPasswordModal(()=>{if(confirm(`Delete ${key}?`)){delete RAW[key];saveData();initFilter();renderTable();showToast('🗑️ Deleted');}});}
+
+/* ══ EXPORT ══ */
+function exportCSV(){
+  const depts=['printing','lamination','slitting','bagMaking'];
+  const rows=[['Month','Year','Print T','Lam T','Slit T','Bag PCS','Net Waste%','Dispatch T','Avg EE%','Avg OEE%','NCR']];
+  [...new Set(Object.keys(RAW))].sort().forEach(k=>{
+    const e=RAW[k];
+    const avgOEE=+(depts.reduce((s,dep)=>s+(+e[dep]?.totals?.avgOEE||0),0)/4).toFixed(1);
+    const avgEE=+(depts.reduce((s,dep)=>s+(+e[dep]?.totals?.avgEE||0),0)/4).toFixed(1);
+    rows.push([e.month,e.year,e.printing.totals.productionTons,e.lamination.totals.productionTons,e.slitting.totals.productionTons,e.bagMaking.totals.productionPCS,e.wastage.net,e.dispatch.total,avgEE,avgOEE,e.quality.ncr.total]);
+  });
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));a.download=`ProMRM_${selKey}.csv`;a.click();showToast('📥 CSV exported');
+}
+
+/* ══ TOAST ══ */
+function showToast(msg,ok=true){const t=document.getElementById('toast');document.getElementById('toast-icon').textContent=ok?'✅':'⚠️';document.getElementById('toast-msg').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+/* ══ PAGE ROUTER ══ */
+const PAGE_TITLES={dashboard:'Executive Dashboard',efficiency:'Production Efficiency Center',ink:'Ink Department',printing:'Printing – Roto Gravure',lamination:'Lamination Department',slitting:'Slitting Department',bagmaking:'Bag Making Department',quality:'Quality Department',wastage:'Wastage Analysis',downtime:'Downtime Analysis',overtime:'Overtime Analysis',dispatch:'Dispatch Department','data-entry':'Data Entry & Records',settings:'Settings'};
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);if(pg)pg.classList.add('active');
+  const ni=document.querySelector(`[data-page="${id}"]`);if(ni)ni.classList.add('active');
+  document.getElementById('header-title').textContent=PAGE_TITLES[id]||id;
+  renderPage(id);
+}
+function renderPage(id){
+  switch(id){
+    case'dashboard':renderDashboard();break;
+    case'efficiency':renderEfficiency();break;
+    case'ink':renderInk();break;
+    case'printing':renderPrinting();break;
+    case'lamination':renderLamination();break;
+    case'slitting':renderSlitting();break;
+    case'bagmaking':renderBagMaking();break;
+    case'quality':renderQuality();break;
+    case'wastage':renderWastage();break;
+    case'downtime':renderDowntime();break;
+    case'overtime':renderOvertime();break;
+    case'dispatch':renderDispatch();break;
+    case'data-entry':renderTable();break;
+    case'settings':initTargetsForm();break;
+  }
+}
+function refresh(){const ap=document.querySelector('.nav-item.active')?.dataset?.page||'dashboard';renderPage(ap);}
+
+/* ══ SIDEBAR TOGGLE ══ */
+function initSidebar(){
+  const sb=document.getElementById('sidebar'),main=document.getElementById('main');
+  if(!sb||!main)return;
+  const btn=document.getElementById('sb-toggle');
+  if(btn){
+    btn.addEventListener('click',()=>{
+      const isCollapsed=sb.classList.toggle('collapsed');
+      main.classList.toggle('expanded',isCollapsed);
+      localStorage.setItem('up_sidebar',isCollapsed?'1':'0');
+    });
+  }
+  if(localStorage.getItem('up_sidebar')==='1'){sb.classList.add('collapsed');main.classList.add('expanded');}
+  else{sb.classList.remove('collapsed');main.classList.remove('expanded');}
+}
+
+/* ══ TABS ══ */
+function initTabs(){
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const tabId=btn.dataset.tab;
+      const parent=btn.closest('.page,.modal-body')||document;
+      parent.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      parent.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel=document.getElementById(tabId);if(panel)panel.classList.add('active');
+    });
+  });
+}
+
+/* ══ INIT ══ */
+(function init(){
+  try{
+    const saved=localStorage.getItem('up_mrm_v6')||localStorage.getItem('up_mrm_v5');
+    RAW=saved?JSON.parse(saved):genData();
+    const st=localStorage.getItem('up_targets');
+    if(st)TARGETS={...TARGETS,...JSON.parse(st)};
+    const theme=localStorage.getItem('up_theme')||'dark';
+    document.documentElement.dataset.theme=theme;
+    const tog=document.getElementById('theme-toggle');
+    if(tog)tog.checked=theme==='dark';
+  }catch(e){RAW=genData();}
+  if(Object.keys(RAW).length===0)RAW=genData();
+  initFilter();initSidebar();initTabs();
+  document.querySelectorAll('.nav-item[data-page]').forEach(item=>item.addEventListener('click',()=>showPage(item.dataset.page)));
+  renderDashboard();
+})();
+</script>
+</body>
+</html>
